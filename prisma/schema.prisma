@@ -14,26 +14,35 @@ model User {
   otpExpiry  DateTime?
   isVerified Boolean   @default(false)
   createdAt  DateTime  @default(now())
-  provider   Provider?
+
+  provider Provider?
 }
 
 model Provider {
-  id           String  @id @default(uuid())
-  userId       String  @unique
+  id           String   @id @default(uuid())
+  userId       String   @unique
   fullName     String
   businessType String
+  email        String?
   address      String?
   city         String
-  email        String?
-  services      Service[]
-  user         User    @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+
+  // 🔥 relation
+  services Service[]
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 model Service {
-  id          String   @id @default(uuid())
-  providerId  String
-  name        String   // Boarding, Grooming
-  createdAt   DateTime @default(now())
+  id         String   @id @default(uuid())
+  providerId String
+  name       String
+  createdAt  DateTime @default(now())
 
-  provider    Provider @relation(fields: [providerId], references: [id])
+  // 🔥 relation
+  provider Provider @relation(fields: [providerId], references: [id])
+
+  // 🔥 optional index (performance)
+  @@index([providerId])
 }
