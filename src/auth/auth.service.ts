@@ -37,7 +37,7 @@ async sendOtp(phone: string) {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
   // ✅ Store OTP in Redis (5 min)
-  await redis.set(`otp:${phone}`, otp, 'EX', 300);
+  const storedOtp = await redis.get(`otp:${phone}`);
 
   console.log("OTP:", otp); // debug
 
