@@ -22,12 +22,15 @@ export class AuthService {
 async sendOtp(phone: string) {
   const redis = this.redisService.getClient();
 
+  // ✅ normalize phone (IMPORTANT)
+  const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+
   // 🔒 Rate limit
-  const key = `otp_limit:${phone}`;
+  const key = `otp_limit:${cleanPhone}`;
   const count = await redis.incr(key);
 
   if (count === 1) {
-    await redis.expire(key, 600); // 10 min
+    await redis.expire(key, 600);
   }
 
   if (count > 3) {
@@ -36,49 +39,59 @@ async sendOtp(phone: string) {
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-  // ✅ Store OTP in Redis (5 min)
-  const storedOtp = await redis.get(`otp:${phone}`);
+  // ✅ SAVE OTP (THIS WAS MISSING ❌)
+  await redis.set(`otp:${cleanPhone}`, otp, 'EX', 300);
 
-  console.log("OTP:", otp); // debug
+  console.log("OTP:", otp);
+  console.log("PHONE:", cleanPhone);
 
-  // 🔥 Send SMS
   await this.client.messages.create({
     body: `Your OTP is ${otp}`,
     from: process.env.TWILIO_PHONE,
-    to: `+91${phone}`,
+    to: `+91${cleanPhone}`,
   });
 
   return { message: "OTP sent" };
 }
 
   // 🔹 Verify OTP
- async verifyOtp(phone: string, otp: string) {
+async verifyOtp(phone: string, otp: string) {
   const redis = this.redisService.getClient();
 
-  const storedOtp = await redis.get(`otp:${phone}`);
+  // ✅ normalize phone (VERY IMPORTANT)
+  const cleanPhone = phone.replace(/\D/g, '').slice(-10);
 
-  if (!storedOtp || storedOtp !== otp) {
+  // ✅ get OTP from Redis
+  const storedOtp = await redis.get(`otp:${cleanPhone}`);
+
+  // 🔍 debug (remove in production)
+  console.log("VERIFY PHONE:", cleanPhone);
+  console.log("STORED OTP:", storedOtp);
+  console.log("ENTERED OTP:", otp);
+
+  // ❌ check
+  if (!storedOtp || storedOtp !== otp.trim()) {
     throw new Error('Invalid OTP');
   }
 
-  // delete OTP after success
-  await redis.del(`otp:${phone}`);
+  // 🧹 delete OTP after success
+  await redis.del(`otp:${cleanPhone}`);
 
-  // ✅ Store user in Neon
+  // ✅ DB (use normalized phone)
   let user = await this.prisma.user.findUnique({
-    where: { phone },
+    where: { phone: cleanPhone },
   });
 
   if (!user) {
     user = await this.prisma.user.create({
       data: {
-        phone,
+        phone: cleanPhone,
         isVerified: true,
       },
     });
   } else {
     await this.prisma.user.update({
-      where: { phone },
+      where: { phone: cleanPhone },
       data: { isVerified: true },
     });
   }
