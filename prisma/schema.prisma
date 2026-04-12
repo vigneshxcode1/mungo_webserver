@@ -25,5 +25,15 @@ model Provider {
   address      String?
   city         String
   email        String?
+  services      Service[]
   user         User    @relation(fields: [userId], references: [id])
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  providerId  String
+  name        String   // Boarding, Grooming
+  createdAt   DateTime @default(now())
+
+  provider    Provider @relation(fields: [providerId], references: [id])
 }

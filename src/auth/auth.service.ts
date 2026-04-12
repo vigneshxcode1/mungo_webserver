@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import Twilio from 'twilio';
 import { RedisService } from '../redis/redis.service';
 import { CreateProfileDto } from '../personal_detail/create-profile.dto';
+import { CreateServicesDto } from '../service/create-services.dto';
 
 @Injectable()
 export class AuthService {
@@ -132,4 +133,35 @@ async sendOtp(phone: string) {
     provider,
   };
 }
+
+async addServices(data: CreateServicesDto) {
+  // 🔍 Get provider
+  const provider = await this.prisma.provider.findUnique({
+    where: { userId: data.userId },
+  });
+
+  if (!provider) {
+    throw new Error("Provider not found");
+  }
+
+  // 🧹 Delete old services (optional)
+  await this.prisma.service.deleteMany({
+    where: { providerId: provider.id },
+  });
+
+  // ✅ Insert new services
+  const serviceData = data.services.map((s) => ({
+    providerId: provider.id,
+    name: s,
+  }));
+
+  await this.prisma.service.createMany({
+    data: serviceData,
+  });
+
+  return {
+    message: "Services added successfully",
+  };
+}
+
 }
