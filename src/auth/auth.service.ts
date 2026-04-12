@@ -58,26 +58,30 @@ async sendOtp(phone: string) {
 async verifyOtp(phone: string, otp: string) {
   const redis = this.redisService.getClient();
 
-  // ✅ normalize phone (VERY IMPORTANT)
+  // ✅ normalize phone
   const cleanPhone = phone.replace(/\D/g, '').slice(-10);
 
-  // ✅ get OTP from Redis
+  // ✅ get OTP
   const storedOtp = await redis.get(`otp:${cleanPhone}`);
 
-  // 🔍 debug (remove in production)
+  // 🔍 debug (optional)
   console.log("VERIFY PHONE:", cleanPhone);
   console.log("STORED OTP:", storedOtp);
   console.log("ENTERED OTP:", otp);
 
-  // ❌ check
-  if (!storedOtp || storedOtp !== otp.trim()) {
-    throw new Error('Invalid OTP');
+  // ❌ validation
+  if (!storedOtp) {
+    throw new Error("OTP expired or not found");
   }
 
-  // 🧹 delete OTP after success
+  if (storedOtp !== otp.trim()) {
+    throw new Error("Invalid OTP");
+  }
+
+  // 🧹 delete OTP
   await redis.del(`otp:${cleanPhone}`);
 
-  // ✅ DB (use normalized phone)
+  // ✅ check/create user
   let user = await this.prisma.user.findUnique({
     where: { phone: cleanPhone },
   });
@@ -89,7 +93,7 @@ async verifyOtp(phone: string, otp: string) {
         isVerified: true,
       },
     });
-  } else {
+  } else if (!user.isVerified) {
     await this.prisma.user.update({
       where: { phone: cleanPhone },
       data: { isVerified: true },
@@ -98,10 +102,9 @@ async verifyOtp(phone: string, otp: string) {
 
   return {
     message: "Verified",
-    userId: user.id,
+    userId: user.id, // ✅ FIXED (important)
   };
 }
-
 
 
 
