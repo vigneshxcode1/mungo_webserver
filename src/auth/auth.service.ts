@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import Twilio from 'twilio';
 import { RedisService } from '../redis/redis.service';
+import { CreateProfileDto } from '../personal_detail/create-profile.dto';
 
 @Injectable()
 export class AuthService {
@@ -87,17 +88,48 @@ async sendOtp(phone: string) {
   };
 }
 
+
+
+
   // 🔹 Create Profile
-  async createProfile(data: any) {
-    return this.prisma.provider.create({
-      data: {
-        userId: data.userId,
-        fullName: data.fullName,
-        businessType: data.businessType,
-        email: data.email,
-        address: data.address,
-        city: data.city,
-      },
-    });
+ async createProfile(data: CreateProfileDto) {
+  // 🔍 Check user exists
+  const user = await this.prisma.user.findUnique({
+    where: { id: data.userId },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
   }
+
+  if (!user.isVerified) {
+    throw new Error("User not verified");
+  }
+
+  // 🔁 Check already has profile
+  const existing = await this.prisma.provider.findUnique({
+    where: { userId: data.userId },
+  });
+
+  if (existing) {
+    throw new Error("Profile already exists");
+  }
+
+  // ✅ Create profile
+  const provider = await this.prisma.provider.create({
+    data: {
+      userId: data.userId,
+      fullName: data.fullName,
+      businessType: data.businessType,
+      email: data.email,
+      address: data.address,
+      city: data.city,
+    },
+  });
+
+  return {
+    message: "Profile created successfully",
+    provider,
+  };
+}
 }
