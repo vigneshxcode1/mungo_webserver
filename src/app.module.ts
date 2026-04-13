@@ -12,10 +12,10 @@ import { UploadModule } from './upload/upload.module'; // ✅ IMPORTANT
 
 @Module({
   imports: [
-    PrismaModule,  // 🔥 keep first
+    PrismaModule,
     AuthModule,
     UserModule,
-    UploadModule,  // ✅ ADD THIS
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService],
