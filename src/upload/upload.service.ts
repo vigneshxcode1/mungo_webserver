@@ -14,22 +14,31 @@ export class UploadService {
   });
 
   async getUploadUrl(body: any) {
-    const { userId, fileType } = body;
+  const userId = body.userId;
+  const fileType = body.fileType;
 
-    const key = `kyc/${userId}/${Date.now()}.${fileType}`;
-
-    const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET,
-      Key: key,
-    });
-
-    const uploadUrl = await getSignedUrl(this.s3, command, {
-      expiresIn: 60,
-    });
-
-    return {
-      uploadUrl,
-      fileUrl: `${process.env.CDN_URL}/${key}`,
-    };
+  if (!userId) {
+    throw new Error("userId missing");
   }
+
+  if (!fileType) {
+    throw new Error("fileType missing");
+  }
+
+  const key = `kyc/${userId}/${Date.now()}.${fileType}`;
+
+  const command = new PutObjectCommand({
+    Bucket: process.env.R2_BUCKET,
+    Key: key,
+  });
+
+  const uploadUrl = await getSignedUrl(this.s3, command, {
+    expiresIn: 60,
+  });
+
+  return {
+    uploadUrl,
+    fileUrl: `${process.env.CDN_URL}/${key}`, // ⚠️ IMPORTANT
+  };
+}
 }
