@@ -51,40 +51,45 @@ async sendOtp(phone: string) {
 
   // 🔹 Verify OTP
  async verifyOtp(phone: string, otp: string) {
-  const redis = this.redisService.getClient();
+  try {
+    const redis = this.redisService.getClient();
 
-  const storedOtp = await redis.get(`otp:${phone}`);
+    const storedOtp = await redis.get(`otp:${phone}`);
 
-  if (!storedOtp || storedOtp !== otp) {
-    throw new Error('Invalid OTP');
-  }
+    if (!storedOtp) {
+      throw new Error("OTP expired");
+    }
 
-  // delete OTP after success
-  await redis.del(`otp:${phone}`);
+    if (storedOtp !== otp) {
+      throw new Error("Invalid OTP");
+    }
 
-  // ✅ Store user in Neon
-  let user = await this.prisma.user.findUnique({
-    where: { phone },
-  });
+    await redis.del(`otp:${phone}`);
 
-  if (!user) {
-    user = await this.prisma.user.create({
-      data: {
-        phone,
-        isVerified: true,
-      },
-    });
-  } else {
-    await this.prisma.user.update({
+    let user = await this.prisma.user.findUnique({
       where: { phone },
-      data: { isVerified: true },
     });
-  }
 
-  return {
-    message: "Verified",
-    userId: user.id,
-  };
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          phone,
+          isVerified: true,
+        },
+      });
+    } else {
+      user = await this.prisma.user.update({
+        where: { phone },
+        data: { isVerified: true },
+      });
+    }
+
+    return { userId: user.id };
+
+  } catch (error) {
+    console.error("VERIFY OTP ERROR:", error);
+    throw error;
+  }
 }
 
   // 🔹 Create Profile
