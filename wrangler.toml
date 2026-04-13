@@ -1,0 +1,10 @@
+name = "kyc-backend"
+main = "src/main.ts"
+compatibility_date = "2024-01-01"
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "pet-app"
+
+[vars]
+CDN_URL = "https://pub-7dad8f87d7c140bfa0f385b9662eebac.r2.dev"

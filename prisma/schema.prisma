@@ -8,41 +8,65 @@ datasource db {
 }
 
 model User {
-  id         String    @id @default(uuid())
-  phone      String    @unique
-  otp        String?
-  otpExpiry  DateTime?
-  isVerified Boolean   @default(false)
-  createdAt  DateTime  @default(now())
+  id          String     @id @default(uuid())
+  phone       String     @unique
+  otp         String?
+  otpExpiry   DateTime?
+  isVerified  Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
-  provider Provider?
+  // 🔗 relations
+  provider    Provider?
+  kyc         Kyc?
 }
 
 model Provider {
-  id           String   @id @default(uuid())
-  userId       String   @unique
+  id           String     @id @default(uuid())
+  userId       String     @unique
   fullName     String
   businessType String
   email        String?
   address      String?
   city         String
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
-  // 🔥 relation
-  services Service[]
-
-  user User @relation(fields: [userId], references: [id])
+  // 🔗 relations
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services     Service[]
 }
 
 model Service {
-  id         String   @id @default(uuid())
-  providerId String
-  name       String
-  createdAt  DateTime @default(now())
+  id          String    @id @default(uuid())
+  providerId  String
+  name        String
+  createdAt   DateTime  @default(now())
 
-  // 🔥 relation
-  provider Provider @relation(fields: [providerId], references: [id])
+  // 🔗 relation
+  provider    Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
-  // 🔥 optional index (performance)
   @@index([providerId])
+}
+
+model Kyc {
+  id                  String    @id @default(uuid())
+  userId              String    @unique
+
+  panNumber           String?
+  gstNumber           String?
+  addressDocType      String?
+
+  aadhaarUrl          String?
+  licenseUrl          String?
+
+  digilockerVerified  Boolean   @default(false)
+
+  status              String    @default("pending") // pending / approved / rejected
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  // 🔗 relation
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
