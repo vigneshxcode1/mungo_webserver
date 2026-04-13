@@ -56,6 +56,10 @@ async sendOtp(phone: string) {
 
     const storedOtp = await redis.get(`otp:${phone}`);
 
+    console.log("📱 PHONE:", phone);
+    console.log("📥 OTP INPUT:", otp);
+    console.log("📦 OTP STORED:", storedOtp);
+
     if (!storedOtp) {
       throw new Error("OTP expired");
     }
@@ -70,6 +74,8 @@ async sendOtp(phone: string) {
       where: { phone },
     });
 
+    console.log("👤 USER FOUND:", user);
+
     if (!user) {
       user = await this.prisma.user.create({
         data: {
@@ -77,17 +83,19 @@ async sendOtp(phone: string) {
           isVerified: true,
         },
       });
+      console.log("🆕 USER CREATED:", user);
     } else {
       user = await this.prisma.user.update({
         where: { phone },
         data: { isVerified: true },
       });
+      console.log("🔄 USER UPDATED:", user);
     }
 
     return { userId: user.id };
 
   } catch (error) {
-    console.error("VERIFY OTP ERROR:", error);
+    console.error("❌ VERIFY OTP ERROR:", error);
     throw error;
   }
 }
