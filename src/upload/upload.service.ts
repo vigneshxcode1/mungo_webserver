@@ -28,9 +28,10 @@ export class UploadService {
   const key = `kyc/${userId}/${Date.now()}.${fileType}`;
 
   const command = new PutObjectCommand({
-    Bucket: process.env.R2_BUCKET,
-    Key: key,
-  });
+  Bucket: process.env.R2_BUCKET!,
+  Key: key,
+  ContentType: "application/octet-stream", // ✅ IMPORTANT
+});
 
   const uploadUrl = await getSignedUrl(this.s3, command, {
     expiresIn: 60,
