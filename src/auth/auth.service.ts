@@ -2,8 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import Twilio from 'twilio';
 import { RedisService } from '../redis/redis.service';
-import { CreateProfileDto } from '../personal_detail/create-profile.dto';
-import { CreateServicesDto } from '../service/create-services.dto';
 
 @Injectable()
 export class AuthService {
@@ -22,15 +20,12 @@ export class AuthService {
 async sendOtp(phone: string) {
   const redis = this.redisService.getClient();
 
-  // ✅ normalize phone (IMPORTANT)
-  const cleanPhone = phone.replace(/\D/g, '').slice(-10);
-
   // 🔒 Rate limit
-  const key = `otp_limit:${cleanPhone}`;
+  const key = `otp_limit:${phone}`;
   const count = await redis.incr(key);
 
   if (count === 1) {
-    await redis.expire(key, 600);
+    await redis.expire(key, 600); // 10 min
   }
 
   if (count > 3) {
@@ -39,145 +34,85 @@ async sendOtp(phone: string) {
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-  // ✅ SAVE OTP (THIS WAS MISSING ❌)
-  await redis.set(`otp:${cleanPhone}`, otp, 'EX', 300);
+  // ✅ Store OTP in Redis (5 min)
+  await redis.set(`otp:${phone}`, otp, 'EX', 300);
 
-  console.log("OTP:", otp);
-  console.log("PHONE:", cleanPhone);
+  console.log("OTP:", otp); // debug
 
+  // 🔥 Send SMS
   await this.client.messages.create({
     body: `Your OTP is ${otp}`,
     from: process.env.TWILIO_PHONE,
-    to: `+91${cleanPhone}`,
+    to: `+91${phone}`,
   });
 
   return { message: "OTP sent" };
 }
 
   // 🔹 Verify OTP
-async verifyOtp(phone: string, otp: string) {
+ async verifyOtp(phone: string, otp: string) {
   const redis = this.redisService.getClient();
 
-  // ✅ normalize phone
-  const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+  const storedOtp = await redis.get(`otp:${phone}`);
 
-  // ✅ get OTP
-  const storedOtp = await redis.get(`otp:${cleanPhone}`);
-
-  // 🔍 debug (optional)
-  console.log("VERIFY PHONE:", cleanPhone);
-  console.log("STORED OTP:", storedOtp);
-  console.log("ENTERED OTP:", otp);
-
-  // ❌ validation
-  if (!storedOtp) {
-    throw new Error("OTP expired or not found");
+  if (!storedOtp || storedOtp !== otp) {
+    throw new Error('Invalid OTP');
   }
 
-  if (storedOtp !== otp.trim()) {
-    throw new Error("Invalid OTP");
-  }
+  // delete OTP after success
+  await redis.del(`otp:${phone}`);
 
-  // 🧹 delete OTP
-  await redis.del(`otp:${cleanPhone}`);
-
-  // ✅ check/create user
+  // ✅ Store user in Neon
   let user = await this.prisma.user.findUnique({
-    where: { phone: cleanPhone },
+    where: { phone },
   });
 
   if (!user) {
     user = await this.prisma.user.create({
       data: {
-        phone: cleanPhone,
+        phone,
         isVerified: true,
       },
     });
-  } else if (!user.isVerified) {
+  } else {
     await this.prisma.user.update({
-      where: { phone: cleanPhone },
+      where: { phone },
       data: { isVerified: true },
     });
   }
 
   return {
     message: "Verified",
-    userId: user.id, // ✅ FIXED (important)
+    userId: user.id,
   };
 }
-
-
 
   // 🔹 Create Profile
- async createProfile(data: CreateProfileDto) {
-  // 🔍 Check user exists
-  const user = await this.prisma.user.findUnique({
-    where: { id: data.userId },
-  });
+async createProfile(data: any) {
+  try {
+    return await this.prisma.provider.upsert({
+      where: { userId: data.userId },
 
-  if (!user) {
-    throw new Error("User not found");
+      update: {
+        fullName: data.fullName,
+        businessType: data.businessType,
+        email: data.email,
+        address: data.address,
+        city: data.city,
+      },
+
+      create: {
+        userId: data.userId,
+        fullName: data.fullName,
+        businessType: data.businessType,
+        email: data.email,
+        address: data.address,
+        city: data.city,
+      },
+    });
+  } catch (error) {
+    console.error("CREATE PROFILE ERROR:", error);
+    throw new Error("Failed to create profile");
   }
-
-  if (!user.isVerified) {
-    throw new Error("User not verified");
-  }
-
-  // 🔁 Check already has profile
-  const existing = await this.prisma.provider.findUnique({
-    where: { userId: data.userId },
-  });
-
-  if (existing) {
-    throw new Error("Profile already exists");
-  }
-
-  // ✅ Create profile
-  const provider = await this.prisma.provider.create({
-    data: {
-      userId: data.userId,
-      fullName: data.fullName,
-      businessType: data.businessType,
-      email: data.email,
-      address: data.address,
-      city: data.city,
-    },
-  });
-
-  return {
-    message: "Profile created successfully",
-    provider,
-  };
 }
-
-async addServices(data: CreateServicesDto) {
-  // 🔍 Get provider
-  const provider = await this.prisma.provider.findUnique({
-    where: { userId: data.userId },
-  });
-
-  if (!provider) {
-    throw new Error("Provider not found");
-  }
-
-  // 🧹 Delete old services (optional)
-  await this.prisma.service.deleteMany({
-    where: { providerId: provider.id },
-  });
-
-  // ✅ Insert new services
-  const serviceData = data.services.map((s) => ({
-    providerId: provider.id,
-    name: s,
-  }));
-
-  await this.prisma.service.createMany({
-    data: serviceData,
-  });
-
-  return {
-    message: "Services added successfully",
-  };
-}
-
 }

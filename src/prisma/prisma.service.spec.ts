@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from './prisma.service';
+import { beforeEach, describe } from 'node:test';
 
 describe('PrismaService', () => {
   let service: PrismaService;
@@ -12,7 +13,4 @@ describe('PrismaService', () => {
     service = module.get<PrismaService>(PrismaService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
 });

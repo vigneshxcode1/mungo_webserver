@@ -8,65 +8,52 @@ datasource db {
 }
 
 model User {
-  id          String     @id @default(uuid())
-  phone       String     @unique
-  otp         String?
-  otpExpiry   DateTime?
-  isVerified  Boolean    @default(false)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-
-  // 🔗 relations
-  provider    Provider?
-  kyc         Kyc?
+  id         String    @id @default(uuid())
+  phone      String    @unique
+  otp        String?
+  otpExpiry  DateTime?
+  isVerified Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  kyc        Kyc?
+  provider   Provider?
 }
 
 model Provider {
-  id           String     @id @default(uuid())
-  userId       String     @unique
+  id           String    @id @default(uuid())
+  userId       String    @unique
   fullName     String
   businessType String
-  email        String?
   address      String?
   city         String
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-
-  // 🔗 relations
-  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   services     Service[]
 }
 
 model Service {
-  id          String    @id @default(uuid())
-  providerId  String
-  name        String
-  createdAt   DateTime  @default(now())
-
-  // 🔗 relation
-  provider    Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  providerId String
+  name       String
+  createdAt  DateTime @default(now())
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId])
 }
 
 model Kyc {
-  id                  String    @id @default(uuid())
-  userId              String    @unique
-
-  panNumber           String?
-  gstNumber           String?
-  addressDocType      String?
-
-  aadhaarUrl          String?
-  licenseUrl          String?
-
-  digilockerVerified  Boolean   @default(false)
-
-  status              String    @default("pending") // pending / approved / rejected
-
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-
-  // 🔗 relation
-  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  panNumber          String?
+  gstNumber          String?
+  addressDocType     String?
+  aadhaarUrl         String?
+  licenseUrl         String?
+  digilockerVerified Boolean  @default(false)
+  status             String   @default("pending")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
