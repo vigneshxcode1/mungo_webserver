@@ -115,4 +115,34 @@ async createProfile(data: any) {
     throw new Error("Failed to create profile");
   }
 }
+
+
+async addServices(userId: string, services: string[]) {
+  if (!userId) {
+    throw new Error("UserId required");
+  }
+
+  if (!services || services.length === 0) {
+    throw new Error("No services provided");
+  }
+
+  // 🔹 Find provider
+  const provider = await this.prisma.provider.findUnique({
+    where: { userId },
+  });
+
+  if (!provider) {
+    throw new Error("Provider not found");
+  }
+
+  // 🔹 Insert services
+  await this.prisma.service.createMany({
+    data: services.map((name) => ({
+      providerId: provider.id,
+      name,
+    })),
+  });
+
+  return { message: "Services added successfully" };
+}
 }

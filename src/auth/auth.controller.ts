@@ -19,4 +19,9 @@ export class AuthController {
   createProfile(@Body() body: any) {
     return this.authService.createProfile(body);
   }
+
+  @Post('add-services')
+addServices(@Body() body: any) {
+  return this.authService.addServices(body.userId, body.services);
+}
 }
