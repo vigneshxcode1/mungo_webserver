@@ -9,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadModule } from './upload/upload.module'; // ✅ IMPORTANT
+import { KycModule } from './kyc/kyc.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { UploadModule } from './upload/upload.module'; // ✅ IMPORTANT
     AuthModule,
     UserModule,
     UploadModule,
+     KycModule,
   ],
   controllers: [AppController],
   providers: [AppService],
