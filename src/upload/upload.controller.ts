@@ -6,7 +6,12 @@ export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 
   @Post('url')
-  getUploadUrl(@Body() body: any) {
-    return this.uploadService.getUploadUrl(body);
+async getUploadUrl(@Body() body: any) {
+  try {
+    return await this.uploadService.getUploadUrl(body);
+  } catch (error) {
+    console.error("UPLOAD ERROR:", error);
+    throw error;
   }
+}
 }
