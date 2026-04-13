@@ -15,6 +15,8 @@ model User {
   isVerified Boolean   @default(false)
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
+
+  // 🔗 relations
   kyc        Kyc?
   provider   Provider?
 }
@@ -29,31 +31,47 @@ model Provider {
   email        String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  // 🔗 relations
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   services     Service[]
+
+  @@index([userId])
 }
 
 model Service {
-  id         String   @id @default(uuid())
-  providerId String
-  name       String
-  createdAt  DateTime @default(now())
-  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  id          String   @id @default(uuid())
+  providerId  String
+  name        String
+  createdAt   DateTime @default(now())
+
+  // 🔗 relation
+  provider    Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId])
 }
 
 model Kyc {
-  id                 String   @id @default(uuid())
-  userId             String   @unique
+  id                 String    @id @default(uuid())
+  userId             String    @unique
   panNumber          String?
   gstNumber          String?
   addressDocType     String?
   aadhaarUrl         String?
   licenseUrl         String?
-  digilockerVerified Boolean  @default(false)
-  status             String   @default("pending")
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  digilockerVerified Boolean   @default(false)
+  status             KycStatus @default(PENDING)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  // 🔗 relation
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum KycStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
