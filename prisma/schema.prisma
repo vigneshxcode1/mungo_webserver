@@ -8,70 +8,453 @@ datasource db {
 }
 
 model User {
-  id         String    @id @default(uuid())
-  phone      String    @unique
-  otp        String?
-  otpExpiry  DateTime?
-  isVerified Boolean   @default(false)
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-
-  // 🔗 relations
+  id         String       @id @default(uuid())
+  phone      String       @unique
+  isVerified Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
   kyc        Kyc?
   provider   Provider?
+  profile    UserProfile?
+}
+
+model OtpSession {
+  id        String   @id @default(uuid())
+  phone     String
+  sessionId String
+  createdAt DateTime @default(now())
+
+  @@index([phone])
 }
 
 model Provider {
-  id           String    @id @default(uuid())
-  userId       String    @unique
-  fullName     String
-  businessType String
-  address      String?
-  city         String
-  email        String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-
-  // 🔗 relations
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  services     Service[]
-
-  @@index([userId])
+  id                String            @id @default(uuid())
+  userId            String            @unique
+  fullName          String
+  city              String
+  addressLine       String
+  createdAt         DateTime          @default(now())
+  email             String?
+  mobileNumber      String
+  updatedAt         DateTime          @updatedAt
+  businessType      BusinessType
+  services          String[]          @default([])
+  aadhaarBackUrl    String?
+  aadhaarFrontUrl   String?
+  panCardUrl        String?
+  licenseUrl        String?
+  accountHolderName String?
+  accountNumber     String?
+  bankName          String?
+  ifscCode          String?
+  boardingServices  BoardingService[]
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groomingServices  GroomingService[]
+  sittingServices   SittingService[]
+  walkingServices   WalkingService[]
 }
 
-model Service {
-  id          String   @id @default(uuid())
-  providerId  String
-  name        String
-  createdAt   DateTime @default(now())
+model Kyc {
+  id         String    @id @default(uuid())
+  userId     String    @unique
+  status     KycStatus @default(PENDING)
+  aadhaarUrl String?
+  panNumber  String?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
 
-  // 🔗 relation
-  provider    Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+model BoardingService {
+  id                    String         @id @default(uuid())
+  providerId            String
+  headline              String
+  title                 String
+  description           String?
+  yearsExperience       Int            @default(0)
+  skills                String[]       @default([])
+  petTypes              String[]       @default([])
+  acceptedSizes         String[]       @default([])
+  acceptsAggressivePets Boolean        @default(false)
+  vaccinationsRequired  Boolean        @default(true)
+  walksPerDay           Int            @default(1)
+  pottyBreaksPerDay     Int            @default(3)
+  maxPetsPerDay         Int            @default(1)
+  supervision           Boolean        @default(false)
+  homeType              String         @default("House")
+  outdoorArea           String         @default("Fenced yard")
+  safetyItems           String[]       @default([])
+  pricePerNight         Float          @default(0)
+  extraPetPrice         Float          @default(0)
+  longStayDiscount      Boolean        @default(false)
+  discountPercentage    Int            @default(0)
+  holidayPricing        Boolean        @default(false)
+  holidayPeakPricing    Boolean        @default(false)
+  peakPricingIncrease   Int            @default(0)
+  isDraft               Boolean        @default(true)
+  status                BoardingStatus @default(DRAFT)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  breakEnabled          Boolean        @default(false)
+  breakEnd              String?
+  breakStart            String?
+  bufferTime            Int            @default(20)
+  cancellationPolicy    String?        @default("Flexible")
+  closingTime           String?
+  durationPerSlot       Int            @default(60)
+  emergencyPlan         String?
+  fridayAfternoon       Boolean        @default(false)
+  fridayEvening         Boolean        @default(false)
+  fridayMorning         Boolean        @default(false)
+  galleryImages         String[]       @default([])
+  goodWithOtherPets     Boolean        @default(false)
+  houseTrained          Boolean        @default(false)
+  maxBookings           Int            @default(1)
+  mondayAfternoon       Boolean        @default(false)
+  mondayEvening         Boolean        @default(false)
+  mondayMorning         Boolean        @default(false)
+  nonAggressive         Boolean        @default(false)
+  openTime              String?
+  preferredVet          String?
+  puppiesWelcome        Boolean        @default(false)
+  saturdayAfternoon     Boolean        @default(false)
+  saturdayEvening       Boolean        @default(false)
+  saturdayMorning       Boolean        @default(false)
+  spayedNeutered        Boolean        @default(false)
+  sundayAfternoon       Boolean        @default(false)
+  sundayEvening         Boolean        @default(false)
+  sundayMorning         Boolean        @default(false)
+  thursdayAfternoon     Boolean        @default(false)
+  thursdayEvening       Boolean        @default(false)
+  thursdayMorning       Boolean        @default(false)
+  tuesdayAfternoon      Boolean        @default(false)
+  tuesdayEvening        Boolean        @default(false)
+  tuesdayMorning        Boolean        @default(false)
+  vaccinationsUpToDate  Boolean        @default(false)
+  wednesdayAfternoon    Boolean        @default(false)
+  wednesdayEvening      Boolean        @default(false)
+  wednesdayMorning      Boolean        @default(false)
+  provider              Provider       @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  bookings              Booking[]
 
   @@index([providerId])
 }
 
-model Kyc {
-  id                 String    @id @default(uuid())
-  userId             String    @unique
-  panNumber          String?
-  gstNumber          String?
-  addressDocType     String?
-  aadhaarUrl         String?
-  licenseUrl         String?
-  digilockerVerified Boolean   @default(false)
-  status             KycStatus @default(PENDING)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+model GroomingService {
+  id                  String    @id @default(uuid())
+  providerId          String
+  serviceHeadline     String?
+  serviceTitle        String?
+  description         String?
+  yearsOfExperience   Int?
+  currentStep         Int       @default(1)
+  completedPercent    Int       @default(14)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  acceptedSizes       Json?
+  aggressivePets      Boolean?
+  petType             String?
+  skills              Json?
+  vaccinationRequired Boolean?
+  basePrice           Float?
+  durationMinutes     Int?
+  includedServices    Json?
+  packageName         String?
+  startingFrom        Boolean?
+  serviceAddress      String?
+  afternoonEnabled    Boolean?
+  eveningEnabled      Boolean?
+  morningEnabled      Boolean?
+  workingDay          String?
+  breakEnabled        Boolean?
+  breakEndTime        String?
+  breakStartTime      String?
+  bufferTime          Int?
+  closeTime           String?
+  maxBookings         Int?
+  openTime            String?
+  slotDuration        Int?
+  cancellationPolicy  String?
+  petRequirements     Json?
+  galleryImages       Json?
+  provider            Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  bookings            Booking[]
 
-  // 🔗 relation
-  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([providerId])
+}
 
-  @@index([userId])
+model WalkingService {
+  id                  String   @id @default(uuid())
+  providerId          String
+  serviceTitle        String?
+  description         String?
+  yearsOfExperience   Int?
+  currentStep         Int      @default(1)
+  completedPercent    Int      @default(14)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  acceptedSizes       Json?
+  additionalPetPrice  Float?
+  aggressivePets      Boolean?
+  durationOptions     Json?
+  fridayAfternoon     Boolean? @default(false)
+  fridayEvening       Boolean? @default(false)
+  fridayMorning       Boolean? @default(false)
+  mondayAfternoon     Boolean? @default(false)
+  mondayEvening       Boolean? @default(false)
+  mondayMorning       Boolean? @default(false)
+  peakHoursEnabled    Boolean? @default(false)
+  peakHoursIncrease   Int?
+  petType             String?
+  pricePerWalk        Float?
+  saturdayAfternoon   Boolean? @default(false)
+  saturdayEvening     Boolean? @default(false)
+  saturdayMorning     Boolean? @default(false)
+  scheduleData        Json?
+  skills              Json?
+  sundayAfternoon     Boolean? @default(false)
+  sundayEvening       Boolean? @default(false)
+  sundayMorning       Boolean? @default(false)
+  thursdayAfternoon   Boolean? @default(false)
+  thursdayEvening     Boolean? @default(false)
+  thursdayMorning     Boolean? @default(false)
+  tuesdayAfternoon    Boolean? @default(false)
+  tuesdayEvening      Boolean? @default(false)
+  tuesdayMorning      Boolean? @default(false)
+  vaccinationRequired Boolean?
+  wednesdayAfternoon  Boolean? @default(false)
+  wednesdayEvening    Boolean? @default(false)
+  wednesdayMorning    Boolean? @default(false)
+  cancellationPolicy  String?
+  petRequirements     Json?
+  galleryImages       Json?
+  provider            Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  bookings            Booking[]
+
+  @@index([providerId])
+}
+
+model SittingService {
+  id                  String   @id @default(uuid())
+  providerId          String
+  provider            Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  serviceTitle        String?
+  description         String?
+  yearsExperience     Int      @default(0)
+  skills              String[] @default([])
+  petType             String?
+  acceptedSizes       String[] @default([])
+  aggressivePets      Boolean  @default(false)
+  vaccinationRequired Boolean  @default(true)
+  currentStep         Int      @default(1)
+  completedPercent    Int      @default(14)
+  stayType            String?
+  basePrice           Float    @default(0)
+  extraPetPrice       Float    @default(0)
+  holidayPricing      Boolean  @default(false)
+  peakIncrease        Int      @default(0)
+  workingDay          String?
+  morning             Boolean  @default(false)
+  afternoon           Boolean  @default(false)
+  evening             Boolean  @default(false)
+  startTime           String?
+  endTime             String?
+  slotDurationMinutes Int      @default(60)
+  slotCount           Int      @default(1)
+  bufferMinutes       Int      @default(20)
+  breakEnabled        Boolean  @default(false)
+  breakStart          String?
+  breakEnd            String?
+  cancellationPolicy  String?
+  petRequirements     String[] @default([])
+  galleryImages       String[] @default([])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  bookings            Booking[]
+
+  @@index([providerId])
+}
+
+model UserProfile {
+  id           String    @id @default(uuid())
+  userId       String    @unique
+  fullName     String?
+  email        String?
+  city         String?
+  address      String?
+  profileImage String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  pets         Pet[]
+  bookings     Booking[]
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Pet {
+  id              String      @id @default(uuid())
+  ownerId         String
+  petName         String
+  petType         PetType
+  breed           String
+  gender          Gender
+  dob             DateTime?
+  weight          Float?
+  color           String?
+  imageUrl        String?
+  vaccinated      Boolean     @default(false)
+  microchipNumber String?
+  allergies       String?
+  medicalNotes    String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  owner           UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Booking — handles BOTH boarding stays and grooming appointments.
+// `bookingType` decides which set of fields is populated:
+//   BOARDING → boardingId, checkIn, checkOut, nights
+//   GROOMING → groomingId, appointmentDate, appointmentTime,
+//              durationMinutes, selectedServices
+// ─────────────────────────────────────────────────────────────────────────
+model Booking {
+  id String @id @default(uuid())
+
+  userProfileId String
+  userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
+
+  bookingType BookingType @default(BOARDING)
+
+  // ── BOARDING fields (nullable — only used when bookingType = BOARDING) ──
+  boardingId      String?
+  boardingService BoardingService? @relation(fields: [boardingId], references: [id], onDelete: Cascade)
+  checkIn         DateTime?
+  checkOut        DateTime?
+  nights          Int?
+
+  // ── GROOMING fields (nullable — only used when bookingType = GROOMING) ──
+  groomingId       String?
+  groomingService  GroomingService? @relation(fields: [groomingId], references: [id], onDelete: Cascade)
+  appointmentDate  DateTime?
+  appointmentTime  String? // e.g. "10:30 AM"
+  durationMinutes  Int?
+  selectedServices Json? // [{ name, price }] snapshot of services picked
+
+  // ── WALKING fields (nullable — only used when bookingType = WALKING) ──
+  walkingId       String?
+  walkingService  WalkingService?  @relation(fields: [walkingId], references: [id], onDelete: Cascade)
+  walkDate        DateTime?
+  walkTime        String?
+  walkDuration    Int?
+
+  // ── SITTING fields (nullable — only used when bookingType = SITTING) ──
+  sittingId       String?
+  sittingService  SittingService?  @relation(fields: [sittingId], references: [id], onDelete: Cascade)
+
+  // ── Shared fields ──
+  petIds String[] @default([])
+
+  subtotal   Float
+  serviceFee Float
+  discount   Float @default(0)
+  total      Float
+
+  paymentMethod PaymentMethod @default(UPI)
+  paymentStatus PaymentStatus @default(PENDING)
+
+  // Razorpay Fields
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+
+  promoCode String?
+
+  status BookingStatus @default(PENDING)
+
+  rating        Int?
+  reviewComment String?
+  reviewTags    String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  @@index([userProfileId])
+  @@index([boardingId])
+  @@index([groomingId])
+  @@index([walkingId])
+  @@index([sittingId])
+  @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
+}
+
+enum BusinessType {
+  INDIVIDUAL
+  BUSINESS
 }
 
 enum KycStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum BoardingStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  REJECTED
+}
+
+enum PetType {
+  DOG
+  CAT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum BookingType {
+  BOARDING
+  GROOMING
+  WALKING
+  SITTING
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  WALLET
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String
+  body        String
+  type        String   @default("CHAT")
+  bookingId   String
+  peerName    String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isRead])
 }

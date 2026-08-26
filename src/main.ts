@@ -1,17 +1,31 @@
-/// <reference types="node" />
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
+import * as express from 'express';
+import { join } from 'path';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // ✅ Enable CORS
-  app.enableCors();
+  app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
 
-  const port = process.env.PORT || 3001;
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: false,
+      transform: true,
+    }),
+  );
 
-  await app.listen(port, '0.0.0.0'); // 🔥 IMPORTANT
+  // Enable CORS
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
 
-  console.log(`🚀 Server running on http://localhost:${port}`);
+  await app.listen(5000, '0.0.0.0');
+
+  console.log("🚀 Server running on ", process.env.BASE_URL);
 }
+
 bootstrap();
