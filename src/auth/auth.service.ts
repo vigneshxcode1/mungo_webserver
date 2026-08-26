@@ -144,7 +144,7 @@ export class AuthService {
 
     console.log(`✅ OTP verified for ${phone}`);
 
-    /
+    // ── Find or Create User ──
     let user = await this.prisma.user.findUnique({ where: { phone } });
 
     if (!user) {
