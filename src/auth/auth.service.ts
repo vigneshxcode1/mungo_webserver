@@ -14,7 +14,7 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-  ) {}
+  ) { }
 
   normalizePhone(phone: string): string {
     const digits = phone.replace(/\D/g, "");
@@ -29,7 +29,7 @@ export class AuthService {
 
   async sendOtp(mobile: string) {
     const phone = this.normalizePhone(mobile);
-    
+
     // Play Store Review Bypass
     if (phone === "7338821735") {
       await this.prisma.otpSession.deleteMany({ where: { phone } });
@@ -144,7 +144,7 @@ export class AuthService {
 
     console.log(`✅ OTP verified for ${phone}`);
 
-    // ── Find or Create User ──
+    /
     let user = await this.prisma.user.findUnique({ where: { phone } });
 
     if (!user) {
