@@ -34,6 +34,13 @@ export class BookingsController {
     return this.bookingsService.validatePromo(dto);
   }
 
+  // POST /bookings/validate-availability
+  @UseGuards(JwtAuthGuard)
+  @Post('validate-availability')
+  validateAvailability(@Body() body: { bookingType: string; bookingData: any }) {
+    return this.bookingsService.validateAvailability(body.bookingType, body.bookingData);
+  }
+
   // POST /bookings/create  (BOARDING)
   @UseGuards(JwtAuthGuard)
   @Post('create')

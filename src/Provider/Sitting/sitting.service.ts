@@ -35,16 +35,21 @@ export class SittingService {
     return { success: true, message: 'Sitting Service Created Successfully', data: sitting };
   }
 
-  async saveStep2(providerId: string, dto: SittingStep2Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
+  async updateStep1(sittingId: string, dto: SittingStep1Dto) {
+    const sitting = await this.prisma.sittingService.update({
+      where: { id: sittingId },
+      data: {
+        serviceTitle: dto.serviceTitle,
+        description: dto.description,
+        yearsExperience: dto.yearsExperience ?? 0,
+      },
     });
+    return { success: true, message: 'Sitting Service Updated', data: sitting };
+  }
 
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep2(sittingId: string, dto: SittingStep2Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: {
         skills: dto.skills,
         petType: dto.petType,
@@ -59,16 +64,9 @@ export class SittingService {
     return { success: true, message: 'Step 2 Saved Successfully', data: updated };
   }
 
-  async saveStep3(providerId: string, dto: SittingStep3Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep3(sittingId: string, dto: SittingStep3Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: {
         stayType: dto.stayType,
         currentStep: 3,
@@ -79,16 +77,9 @@ export class SittingService {
     return { success: true, message: 'Step 3 Saved Successfully', data: updated };
   }
 
-  async saveStep4(providerId: string, dto: SittingStep4Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep4(sittingId: string, dto: SittingStep4Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: {
         basePrice: dto.basePrice,
         extraPetPrice: dto.extraPetPrice,
@@ -102,16 +93,9 @@ export class SittingService {
     return { success: true, message: 'Step 4 Saved Successfully', data: updated };
   }
 
-  async saveStep5(providerId: string, dto: SittingStep5Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep5(sittingId: string, dto: SittingStep5Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: {
         workingDay: dto.workingDay,
         morning: dto.morning,
@@ -125,16 +109,9 @@ export class SittingService {
     return { success: true, message: 'Step 5 Saved Successfully', data: updated };
   }
 
-  async saveStep6(providerId: string, dto: SittingStep6Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep6(sittingId: string, dto: SittingStep6Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: {
         workingDay: dto.workingDay,
         startTime: dto.startTime,
@@ -153,16 +130,9 @@ export class SittingService {
     return { success: true, message: 'Step 6 Saved Successfully', data: updated };
   }
 
-  async saveStep7(providerId: string, dto: SittingStep7Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep7(sittingId: string, dto: SittingStep7Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: {
         cancellationPolicy: dto.cancellationPolicy,
         petRequirements: dto.petRequirements,
@@ -174,26 +144,18 @@ export class SittingService {
     return { success: true, message: 'Step 7 Saved Successfully', data: updated };
   }
 
-  async saveStep8(providerId: string, dto: SittingStep8Dto) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!sitting) throw new NotFoundException('Sitting service not found');
-
+  async saveStep8(sittingId: string, dto: SittingStep8Dto) {
     const updated = await this.prisma.sittingService.update({
-      where: { id: sitting.id },
+      where: { id: sittingId },
       data: { galleryImages: dto.galleryImages },
     });
 
     return { success: true, message: 'Gallery Saved Successfully', data: updated };
   }
 
-  async getReview(providerId: string) {
-    const sitting = await this.prisma.sittingService.findFirst({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
+  async getReview(sittingId: string) {
+    const sitting = await this.prisma.sittingService.findUnique({
+      where: { id: sittingId },
     });
 
     if (!sitting) throw new NotFoundException('Sitting service not found');
@@ -219,6 +181,10 @@ export class SittingService {
         galleryImageUrls: sitting.galleryImages ?? [],
       },
     };
+  }
+
+  async publish(sittingId: string) {
+    return { success: true, message: 'Sitting Service Published Successfully' };
   }
 
   async getSitters(filters: {

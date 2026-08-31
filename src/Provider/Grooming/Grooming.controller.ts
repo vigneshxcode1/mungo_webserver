@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Patch,
   Query,
   Req,
   UseGuards,
@@ -68,6 +69,16 @@ export class GroomingController {
   @Post('step1')
   saveStep1(@Req() req: AuthRequest, @Body() dto: GroomingStep1Dto) {
     return this.groomingService.saveStep1(req.user.userId, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  updateStep1(
+    @Req() req: AuthRequest,
+    @Param('id') id: string,
+    @Body() dto: GroomingStep1Dto,
+  ) {
+    return this.groomingService.updateStep1(req.user.userId, id, dto);
   }
 
   // ── STEPS 2–8: require groomingId in the request body ────────────────────

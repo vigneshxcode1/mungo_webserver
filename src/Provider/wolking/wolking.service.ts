@@ -38,6 +38,18 @@ export class WalkingService {
     });
   }
 
+  async updateStep1(providerId: string, walkingId: string, dto: WalkingStep1Dto) {
+    await this.getOwnedWalking(providerId, walkingId);
+    return this.prisma.walkingService.update({
+      where: { id: walkingId },
+      data: {
+        serviceTitle: dto.serviceTitle,
+        description: dto.description,
+        yearsOfExperience: dto.yearsOfExperience,
+      },
+    });
+  }
+
   /** All walking services for a provider, most recently created first. */
   async getWalkingList(providerId: string) {
     return this.prisma.walkingService.findMany({

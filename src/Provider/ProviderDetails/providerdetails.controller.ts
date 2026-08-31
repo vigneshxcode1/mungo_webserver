@@ -30,7 +30,7 @@ export class ProviderDetailsController {
     @Body() dto: CreateProviderDto,
   ) {
   return this.providerService.createProfile(
-  req.user.id,
+  req.user.userId,
   dto,
 );
   }

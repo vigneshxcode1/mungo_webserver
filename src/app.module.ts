@@ -24,6 +24,7 @@ import { BookingsModule } from './bookings/bookings.module';
 import { PaymentModule } from './payment/payment.module';
 import { ChatModule } from './chat/chat.module';
 import { NotificationModule } from './notification/notification.module';
+import { SupportTicketModule } from './support-ticket/support-ticket.module';
 
 // ✅ NEW
 
@@ -46,6 +47,7 @@ import { NotificationModule } from './notification/notification.module';
     SittingModule,
      PaymentModule,  
     UserProfileModule,
+    SupportTicketModule,
 
     MulterModule.register({
       limits: {

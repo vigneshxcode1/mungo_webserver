@@ -21,7 +21,13 @@ export class PaymentController {
 
   @UseGuards(JwtAuthGuard)
   @Post('create-order')
-  async createOrder(@Body() dto: CreateOrderDto) {
+  async createOrder(@Body() dto: any) {
+    if (dto.bookingType || dto.bookingData) {
+      await this.bookingsService.validateAvailability(
+        dto.bookingType,
+        dto.bookingData,
+      );
+    }
     return this.paymentService.createOrder(dto.amount);
   }
 

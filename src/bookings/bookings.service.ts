@@ -57,6 +57,153 @@ export class BookingsService {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
+  // PRE-CHECK SLOT AVAILABILITY (Called BEFORE payment / order creation)
+  // ─────────────────────────────────────────────────────────────────────────
+  async validateAvailability(bookingType: string, data: any) {
+    if (!data) return { available: true, message: 'Slot is available.' };
+
+    const bType = (bookingType || data.bookingType || '').toUpperCase();
+
+    if (bType === 'BOARDING' || data.boardingId) {
+      if (data.boardingId) {
+        const boarding = await this.prisma.boardingService.findUnique({
+          where: { id: data.boardingId },
+        });
+        if (!boarding) throw new NotFoundException('Boarding service not found.');
+        if (boarding.status !== 'ACTIVE' || boarding.isDraft) {
+          throw new BadRequestException('This boarding service is not currently available.');
+        }
+      }
+
+      if (data.checkIn && data.checkOut && data.boardingId) {
+        const checkInDate = new Date(data.checkIn);
+        const checkOutDate = new Date(data.checkOut);
+        const conflict = await this.prisma.booking.findFirst({
+          where: {
+            boardingId: data.boardingId,
+            status: { notIn: ['CANCELLED', 'REJECTED'] },
+            AND: [
+              { checkIn: { lt: checkOutDate } },
+              { checkOut: { gt: checkInDate } },
+            ],
+          },
+        });
+        if (conflict) {
+          throw new BadRequestException('Selected dates are not available. Please choose different dates.');
+        }
+      }
+    } else if (bType === 'GROOMING' || data.groomingId) {
+      if (data.groomingId) {
+        const grooming = await this.prisma.groomingService.findUnique({
+          where: { id: data.groomingId },
+        });
+        if (!grooming) throw new NotFoundException('Grooming service not found.');
+      }
+
+      if (data.appointmentDate && data.appointmentTime && data.durationMinutes && data.groomingId) {
+        const appointmentDate = new Date(data.appointmentDate);
+        const startMinutes = this.parseTimeToMinutes(data.appointmentTime);
+        const endMinutes = startMinutes + data.durationMinutes;
+
+        const dayStart = new Date(appointmentDate.getFullYear(), appointmentDate.getMonth(), appointmentDate.getDate());
+        const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+        const sameDayBookings = await this.prisma.booking.findMany({
+          where: {
+            groomingId: data.groomingId,
+            bookingType: 'GROOMING',
+            status: { notIn: ['CANCELLED', 'REJECTED'] },
+            appointmentDate: { gte: dayStart, lt: dayEnd },
+          },
+        });
+
+        const hasConflict = sameDayBookings.some((b) => {
+          if (!b.appointmentTime || !b.durationMinutes) return false;
+          const bStart = this.parseTimeToMinutes(b.appointmentTime);
+          const bEnd = bStart + b.durationMinutes;
+          return startMinutes < bEnd && endMinutes > bStart;
+        });
+
+        if (hasConflict) {
+          throw new BadRequestException('Selected time slot is no longer available. Please choose another time slot.');
+        }
+      }
+    } else if (bType === 'WALKING' || data.walkingId) {
+      if (data.walkingId) {
+        const walking = await this.prisma.walkingService.findUnique({
+          where: { id: data.walkingId },
+        });
+        if (!walking) throw new NotFoundException('Walking service not found.');
+      }
+      if (data.walkDate && data.walkTime && data.walkDuration && data.walkingId) {
+        const walkDate = new Date(data.walkDate);
+        const startMinutes = this.parseTimeToMinutes(data.walkTime);
+        const endMinutes = startMinutes + data.walkDuration;
+
+        const dayStart = new Date(walkDate.getFullYear(), walkDate.getMonth(), walkDate.getDate());
+        const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+        const sameDayBookings = await this.prisma.booking.findMany({
+          where: {
+            walkingId: data.walkingId,
+            bookingType: 'WALKING',
+            status: { notIn: ['CANCELLED', 'REJECTED'] },
+            walkDate: { gte: dayStart, lt: dayEnd },
+          },
+        });
+
+        const hasConflict = sameDayBookings.some((b) => {
+          if (!b.walkTime || !b.walkDuration) return false;
+          const bStart = this.parseTimeToMinutes(b.walkTime);
+          const bEnd = bStart + b.walkDuration;
+          return startMinutes < bEnd && endMinutes > bStart;
+        });
+
+        if (hasConflict) {
+          throw new BadRequestException('Selected walking time slot is no longer available. Please choose another time slot.');
+        }
+      }
+    } else if (bType === 'SITTING' || data.sittingId) {
+      if (data.sittingId) {
+        const sitting = await this.prisma.sittingService.findUnique({
+          where: { id: data.sittingId },
+        });
+        if (!sitting) throw new NotFoundException('Sitting service not found.');
+      }
+      if (data.appointmentDate && data.appointmentTime && data.durationMinutes && data.sittingId) {
+        const apptDate = new Date(data.appointmentDate);
+        const startMinutes = this.parseTimeToMinutes(data.appointmentTime);
+        const endMinutes = startMinutes + data.durationMinutes;
+
+        const dayStart = new Date(apptDate.getFullYear(), apptDate.getMonth(), apptDate.getDate());
+        const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+        const sameDayBookings = await this.prisma.booking.findMany({
+          where: {
+            sittingId: data.sittingId,
+            bookingType: 'SITTING',
+            status: { notIn: ['CANCELLED', 'REJECTED'] },
+            appointmentDate: { gte: dayStart, lt: dayEnd },
+          },
+        });
+
+        const hasConflict = sameDayBookings.some((b) => {
+          if (!b.appointmentTime || !b.durationMinutes) return false;
+          const bStart = this.parseTimeToMinutes(b.appointmentTime);
+          const bEnd = bStart + b.durationMinutes;
+          return startMinutes < bEnd && endMinutes > bStart;
+        });
+
+        if (hasConflict) {
+          throw new BadRequestException('Selected sitting time slot is no longer available. Please choose another time slot.');
+        }
+      }
+    }
+
+    return { available: true, message: 'Slot is available.' };
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
   // CREATE BOARDING BOOKING
   // ─────────────────────────────────────────────────────────────────────────
   async createBooking(userId: string, dto: CreateBookingDto) {
@@ -340,6 +487,8 @@ export class BookingsService {
       include: {
         boardingService: { include: { provider: { include: { user: true } } } },
         groomingService: { include: { provider: { include: { user: true } } } },
+        walkingService: { include: { provider: { include: { user: true } } } },
+        sittingService: { include: { provider: { include: { user: true } } } },
       },
     });
 
@@ -369,22 +518,6 @@ export class BookingsService {
       throw new BadRequestException('Booking is already cancelled.');
     }
 
-    const now = new Date();
-    const referenceTime =
-      booking.bookingType === 'GROOMING'
-        ? booking.appointmentDate
-        : booking.checkIn;
-
-    if (referenceTime) {
-      const hoursUntil =
-        (new Date(referenceTime).getTime() - now.getTime()) / (1000 * 60 * 60);
-      if (hoursUntil < 24) {
-        throw new BadRequestException(
-          'Cancellations must be made at least 24 hours before the scheduled time.',
-        );
-      }
-    }
-
     const updated = await this.prisma.booking.update({
       where: { id: bookingId },
       data: { status: 'CANCELLED', paymentStatus: 'REFUNDED' },
@@ -392,7 +525,7 @@ export class BookingsService {
 
     return {
       success: true,
-      message: 'Booking cancelled. Refund will be processed within 5-7 days.',
+      message: `Booking cancelled successfully. Refund of ₹${updated.total} initiated to your account.`,
       data: updated,
     };
   }

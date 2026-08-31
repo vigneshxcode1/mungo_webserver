@@ -201,6 +201,28 @@ export class GroomingService {
     };
   }
 
+  // ── UPDATE STEP 1 (For editing an existing grooming service) ─────────────
+  async updateStep1(userId: string, groomingId: string, dto: GroomingStep1Dto) {
+    const provider = await this.resolveProvider(userId);
+    await this.resolveOwnedGrooming(provider.id, groomingId);
+
+    const grooming = await this.prisma.groomingService.update({
+      where: { id: groomingId },
+      data: {
+        serviceHeadline: dto.serviceHeadline,
+        serviceTitle: dto.serviceTitle,
+        description: dto.description,
+        yearsOfExperience: dto.yearsOfExperience,
+      },
+    });
+
+    return {
+      success: true,
+      groomingId: grooming.id,
+      data: grooming,
+    };
+  }
+
   // ── STEP 2: SKILLS, PET TYPES, SIZES ─────────────────────────────────────
 
   async saveStep2(

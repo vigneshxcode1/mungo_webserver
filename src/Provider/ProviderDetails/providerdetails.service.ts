@@ -59,11 +59,11 @@ export class ProviderDetailsService {
       create: {
         userId,
         fullName: dto.fullName,
-        businessType: dto.businessType,
-        mobileNumber: dto.mobileNumber,
+        businessType: dto.businessType as any,
+        mobileNumber: dto.mobileNumber as string,
         email: dto.email,
-        addressLine: dto.addressLine,
-        city: dto.city,
+        addressLine: dto.addressLine as string,
+        city: dto.city as string,
       },
     });
   }
@@ -216,6 +216,7 @@ export class ProviderDetailsService {
         boardingServices: true,
         groomingServices: true,
         walkingServices: true,
+        sittingServices: true,
       },
     });
 
@@ -295,6 +296,8 @@ export class ProviderDetailsService {
       // now both being arrays in the schema.
       boarding: provider.boardingServices,
       walking: provider.walkingServices,
+      grooming: provider.groomingServices,
+      sitting: provider.sittingServices,
     };
 
     return {

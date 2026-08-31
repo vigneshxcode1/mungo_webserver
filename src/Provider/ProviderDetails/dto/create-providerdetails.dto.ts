@@ -18,23 +18,25 @@ export class CreateProviderDto {
   fullName!: string;
 
   @IsEnum(BusinessType)
-  businessType!: BusinessType;
+  @IsOptional()
+  businessType?: BusinessType;
 
   @IsString()
   @IsNotEmpty()
-  mobileNumber!: string;
+  @IsOptional()
+  mobileNumber?: string;
 
   @IsEmail()
   @IsOptional()  // email is String? in schema so make it optional
   email?: string;
 
   @IsString()
-  @IsNotEmpty()
-  addressLine!: string;
+  @IsOptional()
+  addressLine?: string;
 
   @IsString()
-  @IsNotEmpty()
-  city!: string;
+  @IsOptional()
+  city?: string;
 
 
   

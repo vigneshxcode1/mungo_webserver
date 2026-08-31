@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   Post,
+  Patch,
 } from '@nestjs/common';
 
 import { WalkingStep1Dto } from './dto/walking-step1.dto';
@@ -35,6 +36,15 @@ export class WalkingController {
     @Body() dto: WalkingStep1Dto,
   ) {
     return this.walkingService.saveStep1(providerId, dto);
+  }
+
+  @Patch(':providerId/:walkingId')
+  async updateStep1(
+    @Param('providerId') providerId: string,
+    @Param('walkingId') walkingId: string,
+    @Body() dto: WalkingStep1Dto,
+  ) {
+    return this.walkingService.updateStep1(providerId, walkingId, dto);
   }
 
   /** All walking services belonging to this provider (newest first). */

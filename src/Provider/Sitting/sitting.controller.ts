@@ -3,6 +3,7 @@ import {
     Controller,
     Param,
     Post,
+    Patch,
     Get,
     Query
 } from '@nestjs/common';
@@ -41,90 +42,107 @@ getSitterDetails(
         );
     }
 
-@Post('step2/:providerId')
+    @Patch(':id')
+    updateStep1(
+        @Param('id') id: string,
+        @Body() dto: SittingStep1Dto,
+    ) {
+        return this.sittingService.updateStep1(id, dto);
+    }
+
+@Patch(':id/step2')
 saveStep2(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep2Dto,
 ) {
   return this.sittingService.saveStep2(
-    providerId,
+    id,
     dto,
   );
 }
 
-@Post('step3/:providerId')
+@Patch(':id/step3')
 saveStep3(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep3Dto,
 ) {
   return this.sittingService.saveStep3(
-    providerId,
+    id,
     dto,
   );
 }
 
 
-@Post('step4/:providerId')
+@Patch(':id/step4')
 saveStep4(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep4Dto,
 ) {
   return this.sittingService.saveStep4(
-    providerId,
+    id,
     dto,
   );
 }
 
-@Post('step5/:providerId')
+@Patch(':id/step5')
 saveStep5(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep5Dto,
 ) {
   return this.sittingService.saveStep5(
-    providerId,
+    id,
     dto,
   );
 }
 
-@Post('step6/:providerId')
+@Patch(':id/step6')
 saveStep6(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep6Dto,
 ) {
   return this.sittingService.saveStep6(
-    providerId,
+    id,
     dto,
   );
 }
 
-@Post('step7/:providerId')
+@Patch(':id/step7')
 saveStep7(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep7Dto,
 ) {
   return this.sittingService.saveStep7(
-    providerId,
+    id,
     dto,
   );
 }
 
-@Post('step8/:providerId')
+@Patch(':id/step8')
 saveStep8(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
   @Body() dto: SittingStep8Dto,
 ) {
   return this.sittingService.saveStep8(
-    providerId,
+    id,
     dto,
   );
 }
 
-@Get('review/:providerId')
+@Get(':id/review')
 getReview(
-  @Param('providerId') providerId: string,
+  @Param('id') id: string,
 ) {
   return this.sittingService.getReview(
-    providerId,
+    id,
+  );
+}
+
+@Post(':id/publish')
+publish(
+  @Param('id') id: string,
+) {
+  return this.sittingService.publish(
+    id,
   );
 }
 

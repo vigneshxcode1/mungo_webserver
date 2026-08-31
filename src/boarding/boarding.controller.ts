@@ -77,6 +77,19 @@ export class BoardingController {
     return this.boardingService.saveStep1(req.user.id, dto);
   }
 
+  // PATCH /boarding/:id/step1 (For editing step 1)
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/step1')
+  updateStep1(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: BoardingStep1Dto,
+  ) {
+    // We can reuse the draft update or a new method. Since step 1 fields are simple,
+    // we can use updateDraft under the hood, or add updateStep1 to boardingService.
+    return this.boardingService.updateDraft(req.user.id, id, dto);
+  }
+
   // ───────────────────────────────────────────────────────────────────────
   // STEPS 2–7 — all act on ONE specific listing, identified by :id
   // (the boardingId returned from Step 1).
