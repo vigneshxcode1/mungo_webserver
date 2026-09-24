@@ -24,7 +24,7 @@ import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 @UseGuards(JwtAuthGuard)
 @Controller('Petuser')
 export class UserProfileController {
-  constructor(private readonly userProfileService: UserProfileService) { }
+  constructor(private readonly userProfileService: UserProfileService) {}
 
   // POST /Petuser/select-pet
   @Post('select-pet')
@@ -75,10 +75,7 @@ export class UserProfileController {
   }
 
   @Get('walkers/:walkerId')
-  getWalkerDetails(
-    @Req() req: any,
-    @Param('walkerId') walkerId: string,
-  ) {
+  getWalkerDetails(@Req() req: any, @Param('walkerId') walkerId: string) {
     return this.userProfileService.getWalkerDetails(walkerId);
   }
 
@@ -95,7 +92,11 @@ export class UserProfileController {
     @Query('date') date: string,
     @Query('duration') duration: string,
   ) {
-    return this.userProfileService.getWalkerTimeSlots(walkerId, date, parseInt(duration) || 40);
+    return this.userProfileService.getWalkerTimeSlots(
+      walkerId,
+      date,
+      parseInt(duration) || 40,
+    );
   }
 
   // PATCH /Petuser/update-profile (multipart — optional avatar image)
@@ -123,4 +124,3 @@ export class UserProfileController {
     return this.userProfileService.updateProfile(req.user.id, dto, file);
   }
 }
-

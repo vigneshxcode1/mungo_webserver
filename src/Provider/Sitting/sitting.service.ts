@@ -12,7 +12,7 @@ import { SittingStep8Dto } from './dto/sitting-step8.dto';
 
 @Injectable()
 export class SittingService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async saveStep1(providerId: string, dto: SittingStep1Dto) {
     const provider = await this.prisma.provider.findUnique({
@@ -32,7 +32,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Sitting Service Created Successfully', data: sitting };
+    return {
+      success: true,
+      message: 'Sitting Service Created Successfully',
+      data: sitting,
+    };
   }
 
   async updateStep1(sittingId: string, dto: SittingStep1Dto) {
@@ -61,7 +65,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Step 2 Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Step 2 Saved Successfully',
+      data: updated,
+    };
   }
 
   async saveStep3(sittingId: string, dto: SittingStep3Dto) {
@@ -74,7 +82,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Step 3 Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Step 3 Saved Successfully',
+      data: updated,
+    };
   }
 
   async saveStep4(sittingId: string, dto: SittingStep4Dto) {
@@ -90,7 +102,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Step 4 Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Step 4 Saved Successfully',
+      data: updated,
+    };
   }
 
   async saveStep5(sittingId: string, dto: SittingStep5Dto) {
@@ -106,7 +122,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Step 5 Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Step 5 Saved Successfully',
+      data: updated,
+    };
   }
 
   async saveStep6(sittingId: string, dto: SittingStep6Dto) {
@@ -127,7 +147,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Step 6 Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Step 6 Saved Successfully',
+      data: updated,
+    };
   }
 
   async saveStep7(sittingId: string, dto: SittingStep7Dto) {
@@ -141,7 +165,11 @@ export class SittingService {
       },
     });
 
-    return { success: true, message: 'Step 7 Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Step 7 Saved Successfully',
+      data: updated,
+    };
   }
 
   async saveStep8(sittingId: string, dto: SittingStep8Dto) {
@@ -150,7 +178,11 @@ export class SittingService {
       data: { galleryImages: dto.galleryImages },
     });
 
-    return { success: true, message: 'Gallery Saved Successfully', data: updated };
+    return {
+      success: true,
+      message: 'Gallery Saved Successfully',
+      data: updated,
+    };
   }
 
   async getReview(sittingId: string) {
@@ -220,10 +252,7 @@ export class SittingService {
           pricePerHour: s.basePrice ?? 0,
           completedBookings: 0,
           skills: s.skills ?? [],
-          profileImage:
-            s.galleryImages.length > 0
-              ? s.galleryImages[0]
-              : null,
+          profileImage: s.galleryImages.length > 0 ? s.galleryImages[0] : null,
           badge: 'Top Rated',
         }))
         .filter((s) => !filters.minRating || s.rating >= filters.minRating),
@@ -280,8 +309,12 @@ export class SittingService {
     });
 
     // Calculate rating
-    const ratingSum = reviewedBookings.reduce((sum, b) => sum + (b.rating ?? 5), 0);
-    const avgRating = reviewedBookings.length > 0 ? ratingSum / reviewedBookings.length : 5.0;
+    const ratingSum = reviewedBookings.reduce(
+      (sum, b) => sum + (b.rating ?? 5),
+      0,
+    );
+    const avgRating =
+      reviewedBookings.length > 0 ? ratingSum / reviewedBookings.length : 5.0;
 
     // Completed bookings count
     const completedBookingsCount = await this.prisma.booking.count({
@@ -301,14 +334,10 @@ export class SittingService {
         completedBookings: completedBookingsCount,
 
         profileImage:
-          sitter.galleryImages.length > 0
-            ? sitter.galleryImages[0]
-            : null,
+          sitter.galleryImages.length > 0 ? sitter.galleryImages[0] : null,
 
         coverImage:
-          sitter.galleryImages.length > 0
-            ? sitter.galleryImages[0]
-            : null,
+          sitter.galleryImages.length > 0 ? sitter.galleryImages[0] : null,
 
         experienceYears: sitter.yearsExperience ?? 0,
         petsDone: completedBookingsCount,
@@ -329,7 +358,6 @@ export class SittingService {
       },
     };
   }
-
 
   async getSitterBookedDates(sitterId: string) {
     const bookings = await this.prisma.booking.findMany({
@@ -355,7 +383,11 @@ export class SittingService {
     return { success: true, data: dates };
   }
 
-  async getSitterTimeSlots(sitterId: string, dateStr: string, durationStr: string) {
+  async getSitterTimeSlots(
+    sitterId: string,
+    dateStr: string,
+    durationStr: string,
+  ) {
     const sitter = await this.prisma.sittingService.findUnique({
       where: { id: sitterId },
     });
@@ -417,7 +449,11 @@ export class SittingService {
       },
     });
 
-    const bookedTimes = new Set(booked.map((b) => b.appointmentTime).filter((t): t is string => t !== null));
+    const bookedTimes = new Set(
+      booked
+        .map((b) => b.appointmentTime)
+        .filter((t): t is string => t !== null),
+    );
 
     const mapped = slots.map((s) => ({
       time: s.time,
@@ -427,4 +463,3 @@ export class SittingService {
     return { success: true, data: mapped };
   }
 }
-

@@ -1,5 +1,12 @@
 // src/boarding/dto/step1.dto.ts
-import { IsString, IsOptional, IsInt, Min, IsNotEmpty, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsInt,
+  Min,
+  IsNotEmpty,
+  MaxLength,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class BoardingStep1Dto {

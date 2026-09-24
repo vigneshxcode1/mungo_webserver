@@ -1,8 +1,4 @@
-import {
-  IsBoolean,
-  IsInt,
-  IsString,
-} from 'class-validator';
+import { IsBoolean, IsInt, IsString } from 'class-validator';
 
 export class GroomingStep6Dto {
   @IsString()

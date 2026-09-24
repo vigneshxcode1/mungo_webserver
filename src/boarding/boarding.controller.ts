@@ -191,7 +191,7 @@ export class BoardingController {
   @UseGuards(JwtAuthGuard)
   @Post(':id/publish')
   publish(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
-     console.log("PUBLISH ID =>", id);
+    console.log('PUBLISH ID =>', id);
     return this.boardingService.publish(req.user.id, id);
   }
 

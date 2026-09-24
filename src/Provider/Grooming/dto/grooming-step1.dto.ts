@@ -1,11 +1,6 @@
 // grooming-step1.dto.ts
 
-import {
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  IsNumber,
-} from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsNumber } from 'class-validator';
 
 import { Type } from 'class-transformer';
 

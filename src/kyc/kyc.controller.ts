@@ -5,16 +5,16 @@ import { PrismaService } from '../prisma/prisma.service';
 export class KycController {
   constructor(private prisma: PrismaService) {}
 
-@Post('submit')
-async submitKyc(@Body() body: any) {
-  return this.prisma.kyc.upsert({
-    where: {
-      userId: body.userId,
-    },
-    update: {},
-    create: {
-      userId: body.userId,
-    },
-  });
-}
+  @Post('submit')
+  async submitKyc(@Body() body: any) {
+    return this.prisma.kyc.upsert({
+      where: {
+        userId: body.userId,
+      },
+      update: {},
+      create: {
+        userId: body.userId,
+      },
+    });
+  }
 }

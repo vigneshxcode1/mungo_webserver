@@ -15,10 +15,7 @@ export class UploadService {
     },
   });
 
-  async getUploadUrl(body: {
-    fileName: string;
-    contentType: string;
-  }) {
+  async getUploadUrl(body: { fileName: string; contentType: string }) {
     const key = `boarding-gallery/${Date.now()}-${body.fileName}`;
 
     const command = new PutObjectCommand({
@@ -27,14 +24,9 @@ export class UploadService {
       ContentType: body.contentType,
     });
 
-    const uploadUrl = await getSignedUrl(
-      this.s3,
-      command,
-      { expiresIn: 300 },
-    );
+    const uploadUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
 
-    const publicUrl =
-      `${process.env.R2_PUBLIC_URL}/${key}`;
+    const publicUrl = `${process.env.R2_PUBLIC_URL}/${key}`;
 
     return {
       uploadUrl,

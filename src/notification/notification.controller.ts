@@ -44,6 +44,8 @@ export class NotificationController {
 
   @Sse('stream')
   streamNotifications(@Req() req: AuthRequest): Observable<MessageEvent> {
-    return this.notificationService.getEventStream(req.user.id) as unknown as Observable<MessageEvent>;
+    return this.notificationService.getEventStream(
+      req.user.id,
+    ) as unknown as Observable<MessageEvent>;
   }
 }

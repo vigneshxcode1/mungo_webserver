@@ -21,22 +21,21 @@ export class UserProfileService {
     },
   });
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   // ── Step 1: Select pet type ─────────────────────────────────────────────
   async selectPet(userId: string, dto: SelectPetDto) {
-
-    console.log("JWT UserId =", userId);
+    console.log('JWT UserId =', userId);
 
     const profile = await this.prisma.userProfile.findUnique({
       where: { userId },
     });
 
-    console.log("Profile =", profile);
+    console.log('Profile =', profile);
 
     if (!profile) {
       throw new BadRequestException(
-        "User profile not found. Please complete registration first.",
+        'User profile not found. Please complete registration first.',
       );
     }
 
@@ -137,9 +136,9 @@ export class UserProfileService {
   async getMyPets(userId: string) {
     const profile = await this.prisma.userProfile.findUnique({
       where: { userId },
-      include: { 
+      include: {
         pets: { orderBy: { createdAt: 'desc' } },
-        user: true
+        user: true,
       },
     });
 
@@ -163,7 +162,9 @@ export class UserProfileService {
   }
 
   async updateProfile(userId: string, dto: any, file?: Express.Multer.File) {
-    const profile = await this.prisma.userProfile.findUnique({ where: { userId } });
+    const profile = await this.prisma.userProfile.findUnique({
+      where: { userId },
+    });
     if (!profile) throw new NotFoundException('User profile not found.');
 
     let avatarUrl = profile.profileImage;
@@ -206,7 +207,7 @@ export class UserProfileService {
       where: { userId },
       include: {
         user: true,
-      }
+      },
     });
 
     if (!finalProfile) {
@@ -222,10 +223,9 @@ export class UserProfileService {
         email: finalProfile.email,
         phone: finalProfile.user?.phone,
         profileImage: finalProfile.profileImage,
-      }
+      },
     };
   }
-
 
   async getWalkers() {
     const walkers = await this.prisma.walkingService.findMany({
@@ -241,7 +241,7 @@ export class UserProfileService {
     });
 
     // Deduplicate: one entry per provider (most recent service wins)
-    const seen = new Map<string, typeof walkers[0]>();
+    const seen = new Map<string, (typeof walkers)[0]>();
     for (const w of walkers) {
       if (!seen.has(w.providerId)) {
         seen.set(w.providerId, w);
@@ -249,16 +249,18 @@ export class UserProfileService {
     }
 
     return Array.from(seen.values()).map((w) => {
-      const gallery = Array.isArray(w.galleryImages) ? (w.galleryImages as string[]) : [];
-      const photoUrl = gallery.length > 0 ? gallery[0] : "";
+      const gallery = Array.isArray(w.galleryImages)
+        ? (w.galleryImages as string[])
+        : [];
+      const photoUrl = gallery.length > 0 ? gallery[0] : '';
       return {
         id: w.id,
-        name: w.provider?.fullName ?? "Walker",
+        name: w.provider?.fullName ?? 'Walker',
         photoUrl: photoUrl,
         rating: 4.8,
         pricePerHour: w.pricePerWalk ?? 25.0,
         completedBookings: 12,
-        tag: w.serviceTitle ?? "Walker",
+        tag: w.serviceTitle ?? 'Walker',
       };
     });
   }
@@ -274,32 +276,44 @@ export class UserProfileService {
     });
 
     if (!walker) {
-      throw new NotFoundException("Walker not found");
+      throw new NotFoundException('Walker not found');
     }
 
-    const skills = Array.isArray(walker.skills) ? (walker.skills as string[]) : [];
-    const weightRanges = Array.isArray(walker.acceptedSizes) ? (walker.acceptedSizes as string[]) : [];
-    const galleryImages = Array.isArray(walker.galleryImages) ? (walker.galleryImages as string[]) : [];
-    const photoUrl = galleryImages.length > 0 ? galleryImages[0] : "";
-    const durationOptions = Array.isArray(walker.durationOptions) ? (walker.durationOptions as string[]) : [];
+    const skills = Array.isArray(walker.skills)
+      ? (walker.skills as string[])
+      : [];
+    const weightRanges = Array.isArray(walker.acceptedSizes)
+      ? (walker.acceptedSizes as string[])
+      : [];
+    const galleryImages = Array.isArray(walker.galleryImages)
+      ? (walker.galleryImages as string[])
+      : [];
+    const photoUrl = galleryImages.length > 0 ? galleryImages[0] : '';
+    const durationOptions = Array.isArray(walker.durationOptions)
+      ? (walker.durationOptions as string[])
+      : [];
 
     const petType = walker.petType || 'Dog';
-    const petTypes = petType.toLowerCase().includes('dog_cat') || petType.toLowerCase().includes('dog & cat')
-      ? ['Dog', 'Cat']
-      : [petType];
+    const petTypes =
+      petType.toLowerCase().includes('dog_cat') ||
+      petType.toLowerCase().includes('dog & cat')
+        ? ['Dog', 'Cat']
+        : [petType];
 
     return {
       success: true,
       data: {
         id: walker.id,
-        name: walker.provider?.fullName ?? "Walker",
-        location: walker.provider?.city ?? "",
+        name: walker.provider?.fullName ?? 'Walker',
+        location: walker.provider?.city ?? '',
         photoUrl: photoUrl,
         rating: 4.8,
         pricePerHour: walker.pricePerWalk ?? 25.0,
-        experience: walker.yearsOfExperience ? `${walker.yearsOfExperience} Years` : "—",
-        petsWalked: "—",
-        about: walker.description ?? "",
+        experience: walker.yearsOfExperience
+          ? `${walker.yearsOfExperience} Years`
+          : '—',
+        petsWalked: '—',
+        about: walker.description ?? '',
         skills: skills,
         petTypes: petTypes,
         weightRanges: weightRanges,
@@ -317,7 +331,11 @@ export class UserProfileService {
     };
   }
 
-  async getWalkerTimeSlots(walkerId: string, dateStr: string, durationMinutes: number) {
+  async getWalkerTimeSlots(
+    walkerId: string,
+    dateStr: string,
+    durationMinutes: number,
+  ) {
     const walker = await this.prisma.walkingService.findUnique({
       where: { id: walkerId },
     });
@@ -412,4 +430,3 @@ export class UserProfileService {
     };
   }
 }
-

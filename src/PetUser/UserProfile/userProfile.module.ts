@@ -6,10 +6,7 @@ import { UserProfileService } from './userProfile.service';
 import { PrismaModule } from '../../prisma/prisma.module';
 
 @Module({
-  imports: [
-    PrismaModule,
-    MulterModule.register({ dest: './uploads/pets' }),
-  ],
+  imports: [PrismaModule, MulterModule.register({ dest: './uploads/pets' })],
   controllers: [UserProfileController],
   providers: [UserProfileService],
 })

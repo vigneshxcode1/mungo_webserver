@@ -17,22 +17,21 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-
   async validate(payload: { userId: string; phone: string }) {
-  const user = await this.prisma.user.findUnique({
-    where: {
-      id: payload.userId,
-    },
-  });
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: payload.userId,
+      },
+    });
 
-  if (!user) {
-    throw new UnauthorizedException("User not found");
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    return {
+      userId: user.id,
+      id: user.id,
+      phone: user.phone,
+    };
   }
-
-  return {
-    userId: user.id,
-    id: user.id,
-    phone: user.phone,
-  };
-}
 }

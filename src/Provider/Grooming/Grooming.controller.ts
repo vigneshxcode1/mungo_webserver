@@ -124,23 +124,19 @@ export class GroomingController {
   }
 
   @UseGuards(JwtAuthGuard)
-@Post('step6')
-saveStep6(
-  @Req() req: AuthRequest,
-  @Body() body: WithGroomingId<GroomingStep6Dto>,
-) {
-  console.log('STEP6 BODY =>', body);
+  @Post('step6')
+  saveStep6(
+    @Req() req: AuthRequest,
+    @Body() body: WithGroomingId<GroomingStep6Dto>,
+  ) {
+    console.log('STEP6 BODY =>', body);
 
-  const { groomingId, ...dto } = body;
+    const { groomingId, ...dto } = body;
 
-  console.log('STEP6 GROOMING ID =>', groomingId);
+    console.log('STEP6 GROOMING ID =>', groomingId);
 
-  return this.groomingService.saveStep6(
-    req.user.userId,
-    groomingId,
-    dto,
-  );
-}
+    return this.groomingService.saveStep6(req.user.userId, groomingId, dto);
+  }
 
   @UseGuards(JwtAuthGuard)
   @Post('step7')

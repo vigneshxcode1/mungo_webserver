@@ -1,13 +1,6 @@
 // wolking.controller.ts
 
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Patch,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Patch } from '@nestjs/common';
 
 import { WalkingStep1Dto } from './dto/walking-step1.dto';
 import { WalkingService } from './wolking.service';
@@ -20,9 +13,7 @@ import { WalkingStep7Dto } from './dto/walking-step7.dto';
 
 @Controller('walking')
 export class WalkingController {
-  constructor(
-    private readonly walkingService: WalkingService,
-  ) {}
+  constructor(private readonly walkingService: WalkingService) {}
 
   /**
    * Creates a BRAND NEW walking service draft for this provider.
@@ -49,9 +40,7 @@ export class WalkingController {
 
   /** All walking services belonging to this provider (newest first). */
   @Get(':providerId')
-  async getWalkingList(
-    @Param('providerId') providerId: string,
-  ) {
+  async getWalkingList(@Param('providerId') providerId: string) {
     return this.walkingService.getWalkingList(providerId);
   }
 
@@ -101,28 +90,20 @@ export class WalkingController {
   }
 
   @Post('step6/:providerId/:walkingId')
-saveStep6(
-  @Param('providerId') providerId: string,
-  @Param('walkingId') walkingId: string,
-  @Body() dto: WalkingStep6Dto,
-) {
-  return this.walkingService.saveStep6(
-    providerId,
-    walkingId,
-    dto,
-  );
-}
+  saveStep6(
+    @Param('providerId') providerId: string,
+    @Param('walkingId') walkingId: string,
+    @Body() dto: WalkingStep6Dto,
+  ) {
+    return this.walkingService.saveStep6(providerId, walkingId, dto);
+  }
 
-@Post('step7/:providerId/:walkingId')
-saveStep7(
-  @Param('providerId') providerId: string,
-  @Param('walkingId') walkingId: string,
-  @Body() dto: WalkingStep7Dto,
-) {
-  return this.walkingService.saveStep7(
-    providerId,
-    walkingId,
-    dto,
-  );
-}
+  @Post('step7/:providerId/:walkingId')
+  saveStep7(
+    @Param('providerId') providerId: string,
+    @Param('walkingId') walkingId: string,
+    @Body() dto: WalkingStep7Dto,
+  ) {
+    return this.walkingService.saveStep7(providerId, walkingId, dto);
+  }
 }

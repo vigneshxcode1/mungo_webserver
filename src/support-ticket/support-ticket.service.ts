@@ -15,7 +15,10 @@ export interface Ticket {
 
 @Injectable()
 export class SupportTicketService {
-  private readonly filePath = path.resolve(process.cwd(), 'support_tickets.json');
+  private readonly filePath = path.resolve(
+    process.cwd(),
+    'support_tickets.json',
+  );
 
   private readTickets(): Ticket[] {
     try {
@@ -32,7 +35,11 @@ export class SupportTicketService {
 
   private writeTickets(tickets: Ticket[]): void {
     try {
-      fs.writeFileSync(this.filePath, JSON.stringify(tickets, null, 2), 'utf-8');
+      fs.writeFileSync(
+        this.filePath,
+        JSON.stringify(tickets, null, 2),
+        'utf-8',
+      );
     } catch (e) {
       console.error('Error writing support tickets file:', e);
     }

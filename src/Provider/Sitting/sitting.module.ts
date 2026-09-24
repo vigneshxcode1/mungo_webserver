@@ -4,8 +4,8 @@ import { SittingService } from './sitting.service';
 import { PrismaModule } from '../../prisma/prisma.module';
 
 @Module({
-    imports: [PrismaModule],
-    controllers: [SittingController],
-    providers: [SittingService],
+  imports: [PrismaModule],
+  controllers: [SittingController],
+  providers: [SittingService],
 })
-export class SittingModule { }
+export class SittingModule {}

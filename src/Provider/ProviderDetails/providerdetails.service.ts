@@ -3,31 +3,22 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProviderDto } from './dto/create-providerdetails.dto';
 import { SavePayoutDto } from './dto/save-payout.dto';
-import {
-  S3Client,
-  PutObjectCommand,
-} from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 
 @Injectable()
 export class ProviderDetailsService {
-  constructor(
-    private prisma: PrismaService,
-  ) { }
+  constructor(private prisma: PrismaService) {}
 
   private s3 = new S3Client({
     region: 'auto',
     endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
     credentials: {
       accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-      secretAccessKey:
-        process.env.R2_SECRET_ACCESS_KEY!,
+      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
     },
   });
 
-  private async uploadFile(
-    file: Express.Multer.File,
-    folder: string,
-  ) {
+  private async uploadFile(file: Express.Multer.File, folder: string) {
     const key = `${folder}/${Date.now()}-${file.originalname}`;
 
     await this.s3.send(
@@ -42,10 +33,7 @@ export class ProviderDetailsService {
     return `${process.env.R2_PUBLIC_URL}/${key}`;
   }
 
-  async createProfile(
-    userId: string,
-    dto: CreateProviderDto,
-  ) {
+  async createProfile(userId: string, dto: CreateProviderDto) {
     return this.prisma.provider.upsert({
       where: { userId },
       update: {
@@ -67,7 +55,6 @@ export class ProviderDetailsService {
       },
     });
   }
-
 
   async getProfile(userId: string) {
     return this.prisma.provider.findUnique({
@@ -126,11 +113,7 @@ export class ProviderDetailsService {
     };
   }
 
-
-  async saveServices(
-    userId: string,
-    services: string[],
-  ) {
+  async saveServices(userId: string, services: string[]) {
     return this.prisma.provider.update({
       where: { userId },
       data: {
@@ -184,21 +167,15 @@ export class ProviderDetailsService {
     });
   }
 
-
-  async savePayoutDetails(
-    userId: string,
-    dto: SavePayoutDto,
-  ) {
+  async savePayoutDetails(userId: string, dto: SavePayoutDto) {
     return this.prisma.provider.update({
       where: {
         userId,
       },
       data: {
-        accountHolderName:
-          dto.accountHolderName,
+        accountHolderName: dto.accountHolderName,
         bankName: dto.bankName,
-        accountNumber:
-          dto.accountNumber,
+        accountNumber: dto.accountNumber,
         ifscCode: dto.ifscCode,
       },
     });
@@ -323,7 +300,7 @@ export class ProviderDetailsService {
     return providers.map((p, idx) => ({
       ...p,
       rating: 4.5 + (idx % 6) * 0.1,
-      reviews: 10 + (idx * 3),
+      reviews: 10 + idx * 3,
     }));
   }
 
@@ -349,4 +326,3 @@ export class ProviderDetailsService {
     };
   }
 }
-

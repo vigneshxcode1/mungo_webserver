@@ -19,9 +19,7 @@ import { UpdateServicesDto } from './dto/update-services.dto';
 
 @Controller('provider')
 export class ProviderDetailsController {
-  constructor(
-    private readonly providerService: ProviderDetailsService,
-  ) {}
+  constructor(private readonly providerService: ProviderDetailsService) {}
 
   @UseGuards(JwtAuthGuard)
   @Post('profile')
@@ -29,32 +27,20 @@ export class ProviderDetailsController {
     @Req() req: Request & { user: any },
     @Body() dto: CreateProviderDto,
   ) {
-  return this.providerService.createProfile(
-  req.user.userId,
-  dto,
-);
+    return this.providerService.createProfile(req.user.userId, dto);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('profile')
-  async getProfile(
-    @Req() req: Request & { user: any },
-  ) {
-    return this.providerService.getProfile(
-      req.user.userId,
-    );
+  async getProfile(@Req() req: Request & { user: any }) {
+    return this.providerService.getProfile(req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('onboarding-status')
-  async getOnboardingStatus(
-    @Req() req: Request & { user: any },
-  ) {
-    return this.providerService.getOnboardingStatus(
-      req.user.userId,
-    );
+  async getOnboardingStatus(@Req() req: Request & { user: any }) {
+    return this.providerService.getOnboardingStatus(req.user.userId);
   }
-
 
   @UseGuards(JwtAuthGuard)
   @Post('services')
@@ -62,10 +48,7 @@ export class ProviderDetailsController {
     @Req() req: Request & { user: any },
     @Body() dto: UpdateServicesDto,
   ) {
-    return this.providerService.saveServices(
-      req.user.userId,
-      dto.services,
-    );
+    return this.providerService.saveServices(req.user.userId, dto.services);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -89,32 +72,22 @@ export class ProviderDetailsController {
       license?: Express.Multer.File[];
     },
   ) {
-    return this.providerService.uploadDocuments(
-      req.user.userId,
-      files,
-    );
+    return this.providerService.uploadDocuments(req.user.userId, files);
   }
 
   @UseGuards(JwtAuthGuard)
-@Post('payout')
-async savePayoutDetails(
-  @Req() req: Request & { user: any },
-  @Body() dto: SavePayoutDto,
-) {
-  return this.providerService.savePayoutDetails(
-    req.user.userId,
-    dto,
-  );
-}
+  @Post('payout')
+  async savePayoutDetails(
+    @Req() req: Request & { user: any },
+    @Body() dto: SavePayoutDto,
+  ) {
+    return this.providerService.savePayoutDetails(req.user.userId, dto);
+  }
 
   @UseGuards(JwtAuthGuard)
   @Get('dashboard')
-  async getDashboard(
-    @Req() req: Request & { user: any },
-  ) {
-    return this.providerService.getDashboard(
-      req.user.userId,
-    );
+  async getDashboard(@Req() req: Request & { user: any }) {
+    return this.providerService.getDashboard(req.user.userId);
   }
 
   @Get()

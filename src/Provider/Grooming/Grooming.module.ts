@@ -6,7 +6,6 @@ import { GroomingController } from './Grooming.controller';
 import { GroomingService } from './Grooming.service';
 import { PrismaModule } from '../../prisma/prisma.module';
 
-
 @Module({
   imports: [PrismaModule],
   controllers: [GroomingController],

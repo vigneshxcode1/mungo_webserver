@@ -37,8 +37,13 @@ export class BookingsController {
   // POST /bookings/validate-availability
   @UseGuards(JwtAuthGuard)
   @Post('validate-availability')
-  validateAvailability(@Body() body: { bookingType: string; bookingData: any }) {
-    return this.bookingsService.validateAvailability(body.bookingType, body.bookingData);
+  validateAvailability(
+    @Body() body: { bookingType: string; bookingData: any },
+  ) {
+    return this.bookingsService.validateAvailability(
+      body.bookingType,
+      body.bookingData,
+    );
   }
 
   // POST /bookings/create  (BOARDING)
@@ -141,8 +146,6 @@ export class BookingsController {
     return this.bookingsService.getProviderEarnings(req.user.id);
   }
 
-
-
   // PATCH /bookings/:id/start-service
   @UseGuards(JwtAuthGuard)
   @Patch(':id/start-service')
@@ -183,6 +186,3 @@ export class BookingsController {
     );
   }
 }
-
-
-

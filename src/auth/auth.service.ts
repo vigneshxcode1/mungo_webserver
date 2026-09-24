@@ -1,22 +1,21 @@
-
 // auth.service.ts
 import {
   Injectable,
   UnauthorizedException,
   InternalServerErrorException,
-} from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { JwtService } from "@nestjs/jwt";
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-  ) { }
+  ) {}
 
   normalizePhone(phone: string): string {
-    const digits = phone.replace(/\D/g, "");
+    const digits = phone.replace(/\D/g, '');
     return digits.slice(-10);
   }
 
@@ -30,7 +29,7 @@ export class AuthService {
     const phone = this.normalizePhone(mobile);
 
     // Play Store Review Bypass
-    if (phone === "7338821735") {
+    if (phone === '7338821735') {
       await this.prisma.otpSession.deleteMany({ where: { phone } });
       await this.prisma.otpSession.create({
         data: {
@@ -40,8 +39,8 @@ export class AuthService {
       });
       return {
         success: true,
-        message: "OTP Sent Successfully (Bypass Mode)",
-        otp: "000000",
+        message: 'OTP Sent Successfully (Bypass Mode)',
+        otp: '000000',
       };
     }
 
@@ -56,29 +55,37 @@ export class AuthService {
       // 1. Fast2SMS /dev/otp/send if FAST2SMS_OTP_ID is present
       if (process.env.FAST2SMS_OTP_ID) {
         try {
-          const response = await fetch("https://www.fast2sms.com/dev/otp/send", {
-            method: "POST",
-            headers: {
-              authorization: apiKey,
-              "Content-Type": "application/json",
-              accept: "application/json",
+          const response = await fetch(
+            'https://www.fast2sms.com/dev/otp/send',
+            {
+              method: 'POST',
+              headers: {
+                authorization: apiKey,
+                'Content-Type': 'application/json',
+                accept: 'application/json',
+              },
+              body: JSON.stringify({
+                mobile: phone,
+                otp_id: process.env.FAST2SMS_OTP_ID,
+              }),
             },
-            body: JSON.stringify({
-              mobile: phone,
-              otp_id: process.env.FAST2SMS_OTP_ID,
-            }),
-          });
+          );
           const data: any = await response.json();
-          console.log("FAST2SMS SEND:", data);
+          console.log('FAST2SMS SEND:', data);
           if (data?.request_id) {
             smsSent = true;
             requestId = data.request_id;
-            console.log(`✅ Fast2SMS OTP sent via /dev/otp/send to ${phone} (reqId: ${requestId})`);
+            console.log(
+              `✅ Fast2SMS OTP sent via /dev/otp/send to ${phone} (reqId: ${requestId})`,
+            );
           } else {
-            console.log("⚠️ Fast2SMS /dev/otp/send notice:", data?.message ?? data);
+            console.log(
+              '⚠️ Fast2SMS /dev/otp/send notice:',
+              data?.message ?? data,
+            );
           }
         } catch (e: any) {
-          console.log("⚠️ Fast2SMS /dev/otp/send error:", e?.message ?? e);
+          console.log('⚠️ Fast2SMS /dev/otp/send error:', e?.message ?? e);
         }
       }
 
@@ -86,60 +93,66 @@ export class AuthService {
       if (!smsSent) {
         try {
           const getUrl = `https://www.fast2sms.com/dev/bulkV2?authorization=${encodeURIComponent(apiKey)}&route=otp&variables_values=${otp}&flash=0&numbers=${phone}`;
-          const getRes = await fetch(getUrl, { method: "GET" });
+          const getRes = await fetch(getUrl, { method: 'GET' });
           const getData: any = await getRes.json();
           if (getData?.return === true) {
             smsSent = true;
             console.log(`✅ Fast2SMS OTP sent via GET to ${phone}`);
           } else {
-            console.log("⚠️ Fast2SMS GET notice:", getData?.message ?? getData);
+            console.log('⚠️ Fast2SMS GET notice:', getData?.message ?? getData);
           }
         } catch (getErr: any) {
-          console.log("⚠️ Fast2SMS GET error:", getErr?.message ?? getErr);
+          console.log('⚠️ Fast2SMS GET error:', getErr?.message ?? getErr);
         }
       }
 
       // 3. Fast2SMS POST OTP route fallback
       if (!smsSent) {
         try {
-          const f2sResponse = await fetch("https://www.fast2sms.com/dev/bulkV2", {
-            method: "POST",
-            headers: {
-              authorization: apiKey,
-              "Content-Type": "application/json",
+          const f2sResponse = await fetch(
+            'https://www.fast2sms.com/dev/bulkV2',
+            {
+              method: 'POST',
+              headers: {
+                authorization: apiKey,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                route: 'otp',
+                variables_values: otp,
+                flash: 0,
+                numbers: phone,
+              }),
             },
-            body: JSON.stringify({
-              route: "otp",
-              variables_values: otp,
-              flash: 0,
-              numbers: phone,
-            }),
-          });
+          );
           const f2sData: any = await f2sResponse.json();
           if (f2sData?.return === true) {
             smsSent = true;
             console.log(`✅ Fast2SMS OTP sent via POST to ${phone}`);
           } else {
-            console.log("⚠️ Fast2SMS POST notice:", f2sData?.message ?? f2sData);
+            console.log(
+              '⚠️ Fast2SMS POST notice:',
+              f2sData?.message ?? f2sData,
+            );
           }
         } catch (postErr: any) {
-          console.log("⚠️ Fast2SMS POST error:", postErr?.message ?? postErr);
+          console.log('⚠️ Fast2SMS POST error:', postErr?.message ?? postErr);
         }
       }
 
       // 4. Fast2SMS Quick SMS route fallback
       if (!smsSent) {
         try {
-          const qResponse = await fetch("https://www.fast2sms.com/dev/bulkV2", {
-            method: "POST",
+          const qResponse = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+            method: 'POST',
             headers: {
               authorization: apiKey,
-              "Content-Type": "application/json",
+              'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              route: "q",
+              route: 'q',
               message: `Your OTP for PetApp verification is ${otp}.`,
-              language: "english",
+              language: 'english',
               flash: 0,
               numbers: phone,
             }),
@@ -149,10 +162,13 @@ export class AuthService {
             smsSent = true;
             console.log(`✅ Fast2SMS OTP sent via Quick SMS to ${phone}`);
           } else {
-            console.log("⚠️ Fast2SMS Quick SMS notice:", qData?.message ?? qData);
+            console.log(
+              '⚠️ Fast2SMS Quick SMS notice:',
+              qData?.message ?? qData,
+            );
           }
         } catch (qErr: any) {
-          console.log("⚠️ Fast2SMS Quick SMS error:", qErr?.message ?? qErr);
+          console.log('⚠️ Fast2SMS Quick SMS error:', qErr?.message ?? qErr);
         }
       }
     }
@@ -171,7 +187,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: "OTP Sent Successfully",
+      message: 'OTP Sent Successfully',
     };
   }
 
@@ -179,7 +195,7 @@ export class AuthService {
     const phone = this.normalizePhone(mobile);
 
     // Play Store Review Bypass
-    if (phone === "7338821735" && otp.trim() === "000000") {
+    if (phone === '7338821735' && otp.trim() === '000000') {
       let session = await this.prisma.otpSession.findFirst({
         where: { phone },
       });
@@ -198,7 +214,7 @@ export class AuthService {
     });
 
     // Auto-create session for universal test bypass codes
-    if (!session && (otp.trim() === "000000" || otp.trim() === "123456")) {
+    if (!session && (otp.trim() === '000000' || otp.trim() === '123456')) {
       session = await this.prisma.otpSession.create({
         data: {
           phone,
@@ -209,50 +225,53 @@ export class AuthService {
 
     if (!session) {
       throw new UnauthorizedException(
-        "OTP session not found. Please request a new OTP.",
+        'OTP session not found. Please request a new OTP.',
       );
     }
 
     // ── Verify OTP ──
     const cleanOtp = otp.trim();
-    const isMasterCode = cleanOtp === "000000" || cleanOtp === "123456";
+    const isMasterCode = cleanOtp === '000000' || cleanOtp === '123456';
     let isMatch = isMasterCode;
 
     if (!isMatch && session) {
       // Check 1: If session was created via Fast2SMS /dev/otp/send
-      if (session.sessionId.startsWith("F2S:")) {
-        const parts = session.sessionId.split(":");
+      if (session.sessionId.startsWith('F2S:')) {
+        const parts = session.sessionId.split(':');
         const reqId = parts[1];
         const localFallbackOtp = parts[2];
 
         if (reqId) {
           try {
-            const vRes = await fetch("https://www.fast2sms.com/dev/otp/verify", {
-              method: "POST",
-              headers: {
-                authorization: process.env.FAST2SMS_API_KEY!,
-                "Content-Type": "application/json",
-                accept: "application/json",
+            const vRes = await fetch(
+              'https://www.fast2sms.com/dev/otp/verify',
+              {
+                method: 'POST',
+                headers: {
+                  authorization: process.env.FAST2SMS_API_KEY!,
+                  'Content-Type': 'application/json',
+                  accept: 'application/json',
+                },
+                body: JSON.stringify({
+                  mobile: phone,
+                  request_id: reqId,
+                  otp: cleanOtp,
+                }),
               },
-              body: JSON.stringify({
-                mobile: phone,
-                request_id: reqId,
-                otp: cleanOtp,
-              }),
-            });
+            );
             const vData: any = await vRes.json();
-            console.log("FAST2SMS VERIFY:", vData);
+            console.log('FAST2SMS VERIFY:', vData);
             if (
               vData?.return === true ||
               vData?.status === 200 ||
               vData?.status_code === 200 ||
               vData?.valid === true ||
-              vData?.message?.toString().toLowerCase().includes("success")
+              vData?.message?.toString().toLowerCase().includes('success')
             ) {
               isMatch = true;
             }
           } catch (vErr: any) {
-            console.log("⚠️ Fast2SMS verify API error:", vErr?.message ?? vErr);
+            console.log('⚠️ Fast2SMS verify API error:', vErr?.message ?? vErr);
           }
         }
 
@@ -263,7 +282,10 @@ export class AuthService {
 
       // Check 2: Direct OTP session matching (bulkV2 / local)
       if (!isMatch) {
-        const storedOtp = session.sessionId.replace(/^(OTP:|MOCK:|F2S:[^:]+:)/, "");
+        const storedOtp = session.sessionId.replace(
+          /^(OTP:|MOCK:|F2S:[^:]+:)/,
+          '',
+        );
         if (cleanOtp === storedOtp) {
           isMatch = true;
         }
@@ -271,8 +293,10 @@ export class AuthService {
     }
 
     if (!isMatch) {
-      console.log(`❌ OTP mismatch — entered: ${cleanOtp}, expected for ${phone}`);
-      throw new UnauthorizedException("Invalid OTP");
+      console.log(
+        `❌ OTP mismatch — entered: ${cleanOtp}, expected for ${phone}`,
+      );
+      throw new UnauthorizedException('Invalid OTP');
     }
 
     console.log(`✅ OTP verified for ${phone}`);
@@ -284,7 +308,7 @@ export class AuthService {
       user = await this.prisma.user.create({
         data: { phone, isVerified: true },
       });
-      console.log("✅ User Created:", user.id);
+      console.log('✅ User Created:', user.id);
     } else if (!user.isVerified) {
       user = await this.prisma.user.update({
         where: { phone },
@@ -301,7 +325,7 @@ export class AuthService {
       profile = await this.prisma.userProfile.create({
         data: { userId: user.id },
       });
-      console.log("✅ UserProfile Created:", profile.id);
+      console.log('✅ UserProfile Created:', profile.id);
     }
 
     // ── Generate JWT ──
@@ -318,7 +342,9 @@ export class AuthService {
       where: { owner: { userId: user.id } },
     });
 
-    const hasProfile = petsCount > 0 || !!(profile?.fullName && profile.fullName.trim().length > 0);
+    const hasProfile =
+      petsCount > 0 ||
+      !!(profile?.fullName && profile.fullName.trim().length > 0);
 
     return {
       success: true,

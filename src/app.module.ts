@@ -25,14 +25,14 @@ import { PaymentModule } from './payment/payment.module';
 import { ChatModule } from './chat/chat.module';
 import { NotificationModule } from './notification/notification.module';
 import { SupportTicketModule } from './support-ticket/support-ticket.module';
-
-// ✅ NEW
+import { AiChatModule } from './ai-chat/ai-chat.module'; // ✅ NEW
 
 @Module({
   imports: [
     PrismaModule,
     NotificationModule,
     ChatModule,
+    AiChatModule, // ✅ NEW
     AuthModule,
     UserModule,
     UploadModule,
@@ -43,9 +43,8 @@ import { SupportTicketModule } from './support-ticket/support-ticket.module';
     GroomingModule,
     WalkingModule,
     BookingsModule,
-    // ✅ NEW
     SittingModule,
-     PaymentModule,  
+    PaymentModule,
     UserProfileModule,
     SupportTicketModule,
 
@@ -58,4 +57,4 @@ import { SupportTicketModule } from './support-ticket/support-ticket.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

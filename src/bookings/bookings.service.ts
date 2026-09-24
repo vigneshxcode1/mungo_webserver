@@ -69,9 +69,12 @@ export class BookingsService {
         const boarding = await this.prisma.boardingService.findUnique({
           where: { id: data.boardingId },
         });
-        if (!boarding) throw new NotFoundException('Boarding service not found.');
+        if (!boarding)
+          throw new NotFoundException('Boarding service not found.');
         if (boarding.status !== 'ACTIVE' || boarding.isDraft) {
-          throw new BadRequestException('This boarding service is not currently available.');
+          throw new BadRequestException(
+            'This boarding service is not currently available.',
+          );
         }
       }
 
@@ -89,7 +92,9 @@ export class BookingsService {
           },
         });
         if (conflict) {
-          throw new BadRequestException('Selected dates are not available. Please choose different dates.');
+          throw new BadRequestException(
+            'Selected dates are not available. Please choose different dates.',
+          );
         }
       }
     } else if (bType === 'GROOMING' || data.groomingId) {
@@ -97,15 +102,25 @@ export class BookingsService {
         const grooming = await this.prisma.groomingService.findUnique({
           where: { id: data.groomingId },
         });
-        if (!grooming) throw new NotFoundException('Grooming service not found.');
+        if (!grooming)
+          throw new NotFoundException('Grooming service not found.');
       }
 
-      if (data.appointmentDate && data.appointmentTime && data.durationMinutes && data.groomingId) {
+      if (
+        data.appointmentDate &&
+        data.appointmentTime &&
+        data.durationMinutes &&
+        data.groomingId
+      ) {
         const appointmentDate = new Date(data.appointmentDate);
         const startMinutes = this.parseTimeToMinutes(data.appointmentTime);
         const endMinutes = startMinutes + data.durationMinutes;
 
-        const dayStart = new Date(appointmentDate.getFullYear(), appointmentDate.getMonth(), appointmentDate.getDate());
+        const dayStart = new Date(
+          appointmentDate.getFullYear(),
+          appointmentDate.getMonth(),
+          appointmentDate.getDate(),
+        );
         const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
         const sameDayBookings = await this.prisma.booking.findMany({
@@ -125,7 +140,9 @@ export class BookingsService {
         });
 
         if (hasConflict) {
-          throw new BadRequestException('Selected time slot is no longer available. Please choose another time slot.');
+          throw new BadRequestException(
+            'Selected time slot is no longer available. Please choose another time slot.',
+          );
         }
       }
     } else if (bType === 'WALKING' || data.walkingId) {
@@ -135,12 +152,21 @@ export class BookingsService {
         });
         if (!walking) throw new NotFoundException('Walking service not found.');
       }
-      if (data.walkDate && data.walkTime && data.walkDuration && data.walkingId) {
+      if (
+        data.walkDate &&
+        data.walkTime &&
+        data.walkDuration &&
+        data.walkingId
+      ) {
         const walkDate = new Date(data.walkDate);
         const startMinutes = this.parseTimeToMinutes(data.walkTime);
         const endMinutes = startMinutes + data.walkDuration;
 
-        const dayStart = new Date(walkDate.getFullYear(), walkDate.getMonth(), walkDate.getDate());
+        const dayStart = new Date(
+          walkDate.getFullYear(),
+          walkDate.getMonth(),
+          walkDate.getDate(),
+        );
         const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
         const sameDayBookings = await this.prisma.booking.findMany({
@@ -160,7 +186,9 @@ export class BookingsService {
         });
 
         if (hasConflict) {
-          throw new BadRequestException('Selected walking time slot is no longer available. Please choose another time slot.');
+          throw new BadRequestException(
+            'Selected walking time slot is no longer available. Please choose another time slot.',
+          );
         }
       }
     } else if (bType === 'SITTING' || data.sittingId) {
@@ -170,12 +198,21 @@ export class BookingsService {
         });
         if (!sitting) throw new NotFoundException('Sitting service not found.');
       }
-      if (data.appointmentDate && data.appointmentTime && data.durationMinutes && data.sittingId) {
+      if (
+        data.appointmentDate &&
+        data.appointmentTime &&
+        data.durationMinutes &&
+        data.sittingId
+      ) {
         const apptDate = new Date(data.appointmentDate);
         const startMinutes = this.parseTimeToMinutes(data.appointmentTime);
         const endMinutes = startMinutes + data.durationMinutes;
 
-        const dayStart = new Date(apptDate.getFullYear(), apptDate.getMonth(), apptDate.getDate());
+        const dayStart = new Date(
+          apptDate.getFullYear(),
+          apptDate.getMonth(),
+          apptDate.getDate(),
+        );
         const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
         const sameDayBookings = await this.prisma.booking.findMany({
@@ -195,7 +232,9 @@ export class BookingsService {
         });
 
         if (hasConflict) {
-          throw new BadRequestException('Selected sitting time slot is no longer available. Please choose another time slot.');
+          throw new BadRequestException(
+            'Selected sitting time slot is no longer available. Please choose another time slot.',
+          );
         }
       }
     }
@@ -293,7 +332,11 @@ export class BookingsService {
       },
     });
 
-    return { success: true, message: 'Booking confirmed successfully.', data: booking };
+    return {
+      success: true,
+      message: 'Booking confirmed successfully.',
+      data: booking,
+    };
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -881,17 +924,21 @@ export class BookingsService {
 
     for (const b of bookings) {
       const isCompleted = b.status === 'COMPLETED';
-      const isProcessing = b.status === 'CONFIRMED' || b.status === 'CHECKED_IN';
+      const isProcessing =
+        b.status === 'CONFIRMED' || b.status === 'CHECKED_IN';
 
       if (isCompleted) {
         totalRevenue += b.subtotal;
-        const fee = b.subtotal * 0.10;
+        const fee = b.subtotal * 0.1;
         platformFees += fee;
         bookingsCount += 1;
 
         const updateDate = new Date(b.updatedAt);
-        if (updateDate.getMonth() === currentMonth && updateDate.getFullYear() === currentYear) {
-          monthEarnings += (b.subtotal - fee);
+        if (
+          updateDate.getMonth() === currentMonth &&
+          updateDate.getFullYear() === currentYear
+        ) {
+          monthEarnings += b.subtotal - fee;
         }
       } else if (isProcessing) {
         processing += b.subtotal;
@@ -911,7 +958,6 @@ export class BookingsService {
         serviceTitle = b.bookingType;
       }
 
-
       const clientName = b.userProfile?.fullName ?? 'Client';
 
       // 1. Incoming Booking Transaction
@@ -930,7 +976,7 @@ export class BookingsService {
         id: `${b.id}-fee`,
         title: 'Platform Fee',
         date: b.updatedAt,
-        amount: -(b.subtotal * 0.10),
+        amount: -(b.subtotal * 0.1),
         status: isCompleted ? 'COMPLETED' : 'PENDING',
         statusSub: isCompleted ? '' : 'AVAIL IN 24H',
         isIncoming: false,
@@ -961,8 +1007,6 @@ export class BookingsService {
       },
     };
   }
-
-
 
   // ─────────────────────────────────────────────────────────────────────────
   // START SERVICE (Provider only)
@@ -995,11 +1039,15 @@ export class BookingsService {
       booking.sittingService?.providerId;
 
     if (serviceProviderId !== provider.id) {
-      throw new ForbiddenException('Access denied. You are not the provider for this booking.');
+      throw new ForbiddenException(
+        'Access denied. You are not the provider for this booking.',
+      );
     }
 
     if (booking.status !== 'CONFIRMED') {
-      throw new BadRequestException('Booking must be CONFIRMED to start the service.');
+      throw new BadRequestException(
+        'Booking must be CONFIRMED to start the service.',
+      );
     }
 
     // Update status to CHECKED_IN
@@ -1046,11 +1094,15 @@ export class BookingsService {
       booking.sittingService?.providerId;
 
     if (serviceProviderId !== provider.id) {
-      throw new ForbiddenException('Access denied. You are not the provider for this booking.');
+      throw new ForbiddenException(
+        'Access denied. You are not the provider for this booking.',
+      );
     }
 
     if (booking.status !== 'CHECKED_IN') {
-      throw new BadRequestException('Service must be started (CHECKED_IN) to complete it.');
+      throw new BadRequestException(
+        'Service must be started (CHECKED_IN) to complete it.',
+      );
     }
 
     // Update status to COMPLETED
@@ -1084,11 +1136,15 @@ export class BookingsService {
 
     if (!booking) throw new NotFoundException('Booking not found.');
     if (booking.userProfileId !== userProfileId) {
-      throw new ForbiddenException('Access denied. You do not own this booking.');
+      throw new ForbiddenException(
+        'Access denied. You do not own this booking.',
+      );
     }
 
     if (booking.status !== 'COMPLETED') {
-      throw new BadRequestException('Reviews can only be submitted for completed bookings.');
+      throw new BadRequestException(
+        'Reviews can only be submitted for completed bookings.',
+      );
     }
 
     if (rating < 1 || rating > 5) {
@@ -1111,4 +1167,3 @@ export class BookingsService {
     };
   }
 }
-

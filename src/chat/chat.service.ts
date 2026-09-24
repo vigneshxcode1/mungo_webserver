@@ -44,7 +44,10 @@ export class ChatService {
     return 'User';
   }
 
-  async getRecipientId(bookingId: string, senderId: string): Promise<string | null> {
+  async getRecipientId(
+    bookingId: string,
+    senderId: string,
+  ): Promise<string | null> {
     try {
       const booking = await this.prisma.booking.findUnique({
         where: { id: bookingId },
@@ -63,13 +66,25 @@ export class ChatService {
       if (!customerUserId) return null;
 
       let providerUserId: string | null = null;
-      if (booking.bookingType === 'BOARDING' && booking.boardingService?.provider) {
+      if (
+        booking.bookingType === 'BOARDING' &&
+        booking.boardingService?.provider
+      ) {
         providerUserId = booking.boardingService.provider.userId;
-      } else if (booking.bookingType === 'GROOMING' && booking.groomingService?.provider) {
+      } else if (
+        booking.bookingType === 'GROOMING' &&
+        booking.groomingService?.provider
+      ) {
         providerUserId = booking.groomingService.provider.userId;
-      } else if (booking.bookingType === 'WALKING' && booking.walkingService?.provider) {
+      } else if (
+        booking.bookingType === 'WALKING' &&
+        booking.walkingService?.provider
+      ) {
         providerUserId = booking.walkingService.provider.userId;
-      } else if (booking.bookingType === 'SITTING' && booking.sittingService?.provider) {
+      } else if (
+        booking.bookingType === 'SITTING' &&
+        booking.sittingService?.provider
+      ) {
         providerUserId = booking.sittingService.provider.userId;
       }
 
@@ -81,7 +96,11 @@ export class ChatService {
     }
   }
 
-  async sendMessage(bookingId: string, senderId: string, text: string): Promise<ChatMessage> {
+  async sendMessage(
+    bookingId: string,
+    senderId: string,
+    text: string,
+  ): Promise<ChatMessage> {
     const senderName = await this.resolveSenderName(senderId);
     const message: ChatMessage = {
       id: Math.random().toString(36).substring(2, 9),
@@ -96,13 +115,15 @@ export class ChatService {
     // Send real-time notification
     const recipientId = await this.getRecipientId(bookingId, senderId);
     if (recipientId) {
-      await this.notificationService.createNotification(
-        recipientId,
-        senderName,
-        text,
-        bookingId,
-        senderName,
-      ).catch(() => {});
+      await this.notificationService
+        .createNotification(
+          recipientId,
+          senderName,
+          text,
+          bookingId,
+          senderName,
+        )
+        .catch(() => {});
     }
 
     return message;

@@ -12,7 +12,6 @@ import {
 } from 'class-validator';
 import { PaymentMethod } from '@prisma/client';
 
-
 export class SelectedServiceDto {
   name!: string;
   price!: number;

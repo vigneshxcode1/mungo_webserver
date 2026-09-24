@@ -1,8 +1,4 @@
-import {
-  IsBoolean,
-  IsNumber,
-  IsOptional,
-} from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
 
 export class WalkingStep4Dto {
   @IsNumber()

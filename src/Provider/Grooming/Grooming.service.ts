@@ -225,11 +225,7 @@ export class GroomingService {
 
   // ── STEP 2: SKILLS, PET TYPES, SIZES ─────────────────────────────────────
 
-  async saveStep2(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep2Dto,
-  ) {
+  async saveStep2(userId: string, groomingId: string, dto: GroomingStep2Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -251,11 +247,7 @@ export class GroomingService {
 
   // ── STEP 3: PACKAGE & PRICING ─────────────────────────────────────────────
 
-  async saveStep3(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep3Dto,
-  ) {
+  async saveStep3(userId: string, groomingId: string, dto: GroomingStep3Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -277,11 +269,7 @@ export class GroomingService {
 
   // ── STEP 4: SERVICE ADDRESS ───────────────────────────────────────────────
 
-  async saveStep4(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep4Dto,
-  ) {
+  async saveStep4(userId: string, groomingId: string, dto: GroomingStep4Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -299,11 +287,7 @@ export class GroomingService {
 
   // ── STEP 5: WORKING DAYS ──────────────────────────────────────────────────
 
-  async saveStep5(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep5Dto,
-  ) {
+  async saveStep5(userId: string, groomingId: string, dto: GroomingStep5Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -324,11 +308,7 @@ export class GroomingService {
 
   // ── STEP 6: TIME SLOTS & AVAILABILITY ────────────────────────────────────
 
-  async saveStep6(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep6Dto,
-  ) {
+  async saveStep6(userId: string, groomingId: string, dto: GroomingStep6Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -353,11 +333,7 @@ export class GroomingService {
 
   // ── STEP 7: POLICIES & REQUIREMENTS ──────────────────────────────────────
 
-  async saveStep7(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep7Dto,
-  ) {
+  async saveStep7(userId: string, groomingId: string, dto: GroomingStep7Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -380,11 +356,7 @@ export class GroomingService {
 
   // ── STEP 8: GALLERY IMAGES (FINAL STEP) ──────────────────────────────────
 
-  async saveStep8(
-    userId: string,
-    groomingId: string,
-    dto: GroomingStep8Dto,
-  ) {
+  async saveStep8(userId: string, groomingId: string, dto: GroomingStep8Dto) {
     const provider = await this.resolveProvider(userId);
     await this.resolveOwnedGrooming(provider.id, groomingId);
 
@@ -420,4 +392,3 @@ export class GroomingService {
     };
   }
 }
-

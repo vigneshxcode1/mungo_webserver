@@ -38,7 +38,11 @@ export class WalkingService {
     });
   }
 
-  async updateStep1(providerId: string, walkingId: string, dto: WalkingStep1Dto) {
+  async updateStep1(
+    providerId: string,
+    walkingId: string,
+    dto: WalkingStep1Dto,
+  ) {
     await this.getOwnedWalking(providerId, walkingId);
     return this.prisma.walkingService.update({
       where: { id: walkingId },
@@ -63,11 +67,7 @@ export class WalkingService {
     return this.getOwnedWalking(providerId, walkingId);
   }
 
-  async saveStep2(
-    providerId: string,
-    walkingId: string,
-    dto: WalkingStep2Dto,
-  ) {
+  async saveStep2(providerId: string, walkingId: string, dto: WalkingStep2Dto) {
     await this.getOwnedWalking(providerId, walkingId);
 
     return this.prisma.walkingService.update({
@@ -85,11 +85,7 @@ export class WalkingService {
     });
   }
 
-  async saveStep3(
-    providerId: string,
-    walkingId: string,
-    dto: WalkingStep3Dto,
-  ) {
+  async saveStep3(providerId: string, walkingId: string, dto: WalkingStep3Dto) {
     await this.getOwnedWalking(providerId, walkingId);
 
     return this.prisma.walkingService.update({
@@ -103,11 +99,7 @@ export class WalkingService {
     });
   }
 
-  async saveStep4(
-    providerId: string,
-    walkingId: string,
-    dto: WalkingStep4Dto,
-  ) {
+  async saveStep4(providerId: string, walkingId: string, dto: WalkingStep4Dto) {
     await this.getOwnedWalking(providerId, walkingId);
 
     return this.prisma.walkingService.update({
@@ -125,11 +117,7 @@ export class WalkingService {
     });
   }
 
-  async saveStep5(
-    providerId: string,
-    walkingId: string,
-    dto: WalkingStep5Dto,
-  ) {
+  async saveStep5(providerId: string, walkingId: string, dto: WalkingStep5Dto) {
     await this.getOwnedWalking(providerId, walkingId);
 
     const schedule = dto?.scheduleData;
@@ -197,44 +185,36 @@ export class WalkingService {
     return walking;
   }
 
-  async saveStep6(
-  providerId: string,
-  walkingId: string,
-  dto: WalkingStep6Dto,
-) {
-  await this.getOwnedWalking(providerId, walkingId);
+  async saveStep6(providerId: string, walkingId: string, dto: WalkingStep6Dto) {
+    await this.getOwnedWalking(providerId, walkingId);
 
-  return this.prisma.walkingService.update({
-    where: {
-      id: walkingId,
-    },
-    data: {
-      cancellationPolicy: dto.cancellationPolicy,
-      petRequirements: dto.petRequirements,
+    return this.prisma.walkingService.update({
+      where: {
+        id: walkingId,
+      },
+      data: {
+        cancellationPolicy: dto.cancellationPolicy,
+        petRequirements: dto.petRequirements,
 
-      currentStep: 7,
-      completedPercent: 86,
-    },
-  });
-}
+        currentStep: 7,
+        completedPercent: 86,
+      },
+    });
+  }
 
-async saveStep7(
-  providerId: string,
-  walkingId: string,
-  dto: WalkingStep7Dto,
-) {
-  await this.getOwnedWalking(providerId, walkingId);
+  async saveStep7(providerId: string, walkingId: string, dto: WalkingStep7Dto) {
+    await this.getOwnedWalking(providerId, walkingId);
 
-  return this.prisma.walkingService.update({
-    where: {
-      id: walkingId,
-    },
-    data: {
-      galleryImages: dto.galleryImages,
+    return this.prisma.walkingService.update({
+      where: {
+        id: walkingId,
+      },
+      data: {
+        galleryImages: dto.galleryImages,
 
-      currentStep: 8,
-      completedPercent: 100,
-    },
-  });
-}
+        currentStep: 8,
+        completedPercent: 100,
+      },
+    });
+  }
 }

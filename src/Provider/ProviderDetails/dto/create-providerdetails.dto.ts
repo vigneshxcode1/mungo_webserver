@@ -1,4 +1,3 @@
-
 import {
   IsEmail,
   IsEnum,
@@ -27,7 +26,7 @@ export class CreateProviderDto {
   mobileNumber?: string;
 
   @IsEmail()
-  @IsOptional()  // email is String? in schema so make it optional
+  @IsOptional() // email is String? in schema so make it optional
   email?: string;
 
   @IsString()
@@ -37,7 +36,4 @@ export class CreateProviderDto {
   @IsString()
   @IsOptional()
   city?: string;
-
-
-  
 }

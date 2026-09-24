@@ -1,8 +1,4 @@
-import {
-  IsArray,
-  ArrayMinSize,
-  IsString,
-} from 'class-validator';
+import { IsArray, ArrayMinSize, IsString } from 'class-validator';
 
 export class UpdateServicesDto {
   @IsArray()

@@ -133,11 +133,7 @@ export class BoardingService {
   // ─────────────────────────────────────────────────────────────────────────
   // STEP 2 — Boarding Configuration (operates on ONE specific record)
   // ─────────────────────────────────────────────────────────────────────────
-  async saveStep2(
-    userId: string,
-    boardingId: string,
-    dto: BoardingStep2Dto,
-  ) {
+  async saveStep2(userId: string, boardingId: string, dto: BoardingStep2Dto) {
     const providerId = await this.getProviderId(userId);
     await this.getOwnedBoarding(boardingId, providerId);
 
@@ -170,11 +166,7 @@ export class BoardingService {
   // ─────────────────────────────────────────────────────────────────────────
   // STEP 3 — Pricing & Rates
   // ─────────────────────────────────────────────────────────────────────────
-  async saveStep3(
-    userId: string,
-    boardingId: string,
-    dto: BoardingStep3Dto,
-  ) {
+  async saveStep3(userId: string, boardingId: string, dto: BoardingStep3Dto) {
     const providerId = await this.getProviderId(userId);
     await this.getOwnedBoarding(boardingId, providerId);
 
